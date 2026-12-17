@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>クリスマスプレゼント選び相談プロンプト組み立てジェネレーター</title>
+  <style>
+    :root{--bg:#f8f5ef;--surface:#fff;--surface-soft:#fcfaf6;--green:#1b4332;--green-light:#e8f1ec;--red:#9b2226;--red-hover:#7f1b1e;--gold:#b88b4a;--gold-soft:#f5ecdc;--text:#222624;--text-muted:#5c635f;--border:#dfd8cc;--shadow:0 6px 20px rgba(27,67,50,.08);--radius:16px}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;padding:0;background:radial-gradient(circle at 12% 8%,rgba(184,139,74,.12),transparent 28%),radial-gradient(circle at 88% 12%,rgba(27,67,50,.09),transparent 30%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+    .container{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+    .hero{background:linear-gradient(145deg,#1b4332,#245741);color:#fff;border-radius:20px;padding:22px 18px 20px;margin-bottom:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+    .hero::after{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.18);border-radius:14px;pointer-events:none}
+    .hero-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;color:#f6e3ba;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:999px;margin-bottom:10px}
+    .hero h1{margin:0 0 8px;font-size:20px;line-height:1.4;font-weight:800}
+    .hero p{margin:0;font-size:13px;color:rgba(255,255,255,.88)}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(34,38,36,.04)}
+    .q-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+    .q-title-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+    .q-num{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:var(--green);color:#fff;font-size:13px;font-weight:800}
+    .q-title{margin:0;font-size:15px;font-weight:800}
+    .q-rule{flex-shrink:0;font-size:11px;font-weight:700;color:var(--gold);background:var(--gold-soft);padding:3px 8px;border-radius:999px}
+    .options{display:flex;flex-wrap:wrap;gap:8px}
+    .opt-btn{appearance:none;border:1.5px solid var(--border);background:var(--surface-soft);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;line-height:1.35;padding:10px 13px;min-height:44px;border-radius:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-align:left}
+    .opt-btn.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 3px 10px rgba(27,67,50,.22)}
+    .opt-btn.active::before{content:"✓";font-weight:800;font-size:13px}
+    .result-card{background:var(--surface);border:2px solid var(--green);border-radius:18px;padding:16px 14px;margin-top:18px;box-shadow:var(--shadow)}
+    .result-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+    .result-title{margin:0;font-size:16px;font-weight:800;color:var(--green)}
+    .live-pill{font-size:11px;font-weight:700;color:var(--green);background:var(--green-light);padding:3px 9px;border-radius:999px}
+    .summary-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+    .summary-item{background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+    .summary-label{display:block;font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:2px}
+    .summary-value{display:block;font-size:12.5px;font-weight:700;word-break:break-word}
+    .prompt-box{width:100%;min-height:235px;resize:vertical;border:1.5px solid var(--border);border-radius:12px;background:#fcfbf8;color:var(--text);font-family:inherit;font-size:13.5px;line-height:1.65;padding:12px;outline:none}
+    .actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+    .action-btn{appearance:none;width:100%;min-height:48px;border:none;border-radius:12px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:12px 14px}
+    .btn-copy{background:var(--red);color:#fff;box-shadow:0 4px 12px rgba(155,34,38,.24)}
+    .btn-save{background:var(--green-light);color:var(--green);border:1.5px solid var(--green)}
+    .status-msg{min-height:22px;margin:8px 0 0;font-size:13px;font-weight:700;color:var(--green);text-align:center}
+    .note{margin:12px 0 0;font-size:12px;color:var(--text-muted);text-align:center}
+    @media(min-width:480px){.container{padding:24px 18px 48px}.hero{padding:26px 22px 24px}.hero h1{font-size:22px}.actions{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="hero-badge">CHRISTMAS GIFT PROMPT BUILDER</div>
+      <h1>クリスマスプレゼント選び相談<br>プロンプト組み立てジェネレーター</h1>
+      <p>4つの質問をタップするだけで、AIチャットにそのまま貼って相談できる依頼文を自動作成します。</p>
+    </header>
+    <section class="card"><div class="q-header"><div class="q-title-wrap"><span class="q-num">Q1</span><h2 class="q-title">贈る相手</h2></div><span class="q-rule">1つ選択</span></div><div class="options" id="q1-options"></div></section>
+    <section class="card"><div class="q-header"><div class="q-title-wrap"><span class="q-num">Q2</span><h2 class="q-title">予算</h2></div><span class="q-rule">1つ選択</span></div><div class="options" id="q2-options"></div></section>
+    <section class="card"><div class="q-header"><div class="q-title-wrap"><span class="q-num">Q3</span><h2 class="q-title">相手の好み・タイプ</h2></div><span class="q-rule">複数選択可</span></div><div class="options" id="q3-options"></div></section>
+    <section class="card"><div class="q-header"><div class="q-title-wrap"><span class="q-num">Q4</span><h2 class="q-title">避けたいもの</h2></div><span class="q-rule">複数選択可</span></div><div class="options" id="q4-options"></div></section>
+    <section class="result-card">
+      <div class="result-head"><h2 class="result-title">完成プロンプト</h2><span class="live-pill">リアルタイム更新</span></div>
+      <div class="summary-chips" id="summary-chips"></div>
+      <textarea id="prompt-output" class="prompt-box" readonly aria-label="完成プロンプト"></textarea>
+      <div class="actions">
+        <button type="button" id="copy-btn" class="action-btn btn-copy">プロンプトをコピー</button>
+        <button type="button" id="save-btn" class="action-btn btn-save">結果カードを画像保存</button>
+      </div>
+      <p class="status-msg" id="status-msg" role="status" aria-live="polite"></p>
+      <p class="note">生成される画像は 1080×1350px のPNG形式です。スマホでもそのまま保存できます。</p>
+    </section>
+  </main>
+  <script>
+    (function () {
+      "use strict";
+      const QUESTIONS = {
+        q1: { label: "贈る相手", multi: false, options: ["家族","恋人・パートナー","友人","職場の人","子ども","自分へのご褒美"] },
+        q2: { label: "予算", multi: false, options: ["3,000円以内","5,000円以内","1万円以内","3万円以内","それ以上"] },
+        q3: { label: "相手の好み・タイプ", multi: true, options: ["実用的なものが好き","かわいいものが好き","おいしいものが好き","体験・思い出が好き","おしゃれにこだわる","家でくつろぐのが好き"] },
+        q4: { label: "避けたいもの", multi: true, noneOption: "特になし", options: ["特になし","食べ物","香りもの","サイズが合わないと困るもの","高価すぎて気を使わせるもの","かさばるもの"] }
+      };
+      const state = { q1: "恋人・パートナー", q2: "1万円以内", q3: ["実用的なものが好き","おいしいものが好き"], q4: ["特になし"] };
+      const promptOutput = document.getElementById("prompt-output");
+      const summaryChips = document.getElementById("summary-chips");
+      const copyBtn = document.getElementById("copy-btn");
+      const saveBtn = document.getElementById("save-btn");
+      const statusMsg = document.getElementById("status-msg");
+      let statusTimer = null;
+      function showStatus(m){ statusMsg.textContent=m; if(statusTimer)clearTimeout(statusTimer); statusTimer=setTimeout(function(){statusMsg.textContent="";},2600); }
+      function getFormattedValue(key){
+        if(!QUESTIONS[key].multi) return state[key];
+        if(state[key].length===0) return key==="q3" ? "特になし（幅広く提案してほしい）" : "特になし";
+        return state[key].join("、");
+      }
+      function buildPrompt(){
+        return [
+          "クリスマスプレゼント選びの相談です。",
+          "以下の条件に合うプレゼント候補を5つ提案してください。",
+          "",
+          "【条件】",
+          "・贈る相手：" + getFormattedValue("q1"),
+          "・予算：" + getFormattedValue("q2"),
+          "・相手の好み・タイプ：" + getFormattedValue("q3"),
+          "・避けたいもの：" + getFormattedValue("q4"),
+          "",
+          "【提案に含めてほしい内容】",
+          "1. 各候補の具体的なアイテム名やジャンル",
+          "2. この相手に合いそうだと考えた理由",
+          "3. 予算内に収まるかどうかの目安（一般的な相場ベースで構いません）",
+          "",
+          "※実際の価格や在庫状況は購入前に確認する前提なので、無理に正確な金額を断定せず、選び方のポイントもあわせて教えてください。"
+        ].join("\n");
+      }
+      function renderSummary(){
+        const items=[{label:"贈る相手",value:getFormattedValue("q1")},{label:"予算",value:getFormattedValue("q2")},{label:"好み・タイプ",value:getFormattedValue("q3")},{label:"避けたいもの",value:getFormattedValue("q4")}];
+        summaryChips.innerHTML="";
+        items.forEach(function(item){
+          const div=document.createElement("div"); div.className="summary-item";
+          const l=document.createElement("span"); l.className="summary-label"; l.textContent=item.label;
+          const v=document.createElement("span"); v.className="summary-value"; v.textContent=item.value;
+          div.appendChild(l); div.appendChild(v); summaryChips.appendChild(div);
+        });
+      }
+      function updateView(){
+        promptOutput.value=buildPrompt(); renderSummary();
+        Object.keys(QUESTIONS).forEach(function(key){
+          const btns=document.getElementById(key+"-options").querySelectorAll("button");
+          btns.forEach(function(btn){
+            const val=btn.dataset.value;
+            const sel=QUESTIONS[key].multi ? state[key].indexOf(val)!==-1 : state[key]===val;
+            btn.classList.toggle("active",sel); btn.setAttribute("aria-pressed",sel?"true":"false");
+          });
+        });
+      }
+      function handleSelect(key,value){
+        const config=QUESTIONS[key];
+        if(!config.multi){ state[key]=value; updateView(); return; }
+        let list=state[key].slice();
+        if(config.noneOption){
+          if(value===config.noneOption){ state[key]=[config.noneOption]; updateView(); return; }
+          list=list.filter(function(v){return v!==config.noneOption;});
+          if(list.indexOf(value)!==-1){ list=list.filter(function(v){return v!==value;}); } else { list.push(value); }
+          state[key]=list.length>0?list:[config.noneOption];
+        } else {
+          if(list.indexOf(value)!==-1){ list=list.filter(function(v){return v!==value;}); } else { list.push(value); }
+          state[key]=list;
+        }
+        updateView();
+      }
+      function initOptions(){
+        Object.keys(QUESTIONS).forEach(function(key){
+          const container=document.getElementById(key+"-options");
+          QUESTIONS[key].options.forEach(function(text){
+            const btn=document.createElement("button");
+            btn.type="button"; btn.className="opt-btn"; btn.dataset.value=text; btn.textContent=text;
+            btn.addEventListener("click",function(){handleSelect(key,text);});
+            container.appendChild(btn);
+          });
+        });
+      }
+      function fallbackCopy(text){
+        const t=document.createElement("textarea"); t.value=text; t.setAttribute("readonly","");
+        t.style.position="fixed"; t.style.top="-9999px"; document.body.appendChild(t);
+        t.select(); t.setSelectionRange(0,t.value.length);
+        let ok=false; try{ ok=document.execCommand("copy"); }catch(e){ ok=false; }
+        document.body.removeChild(t); return ok;
+      }
+      function onCopyClick(){
+        const text=promptOutput.value;
+        const done=function(){ copyBtn.textContent="コピーしました"; showStatus("コピーしました");
+          setTimeout(function(){copyBtn.textContent="プロンプトをコピー";},2000); };
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(done).catch(function(){
+            if(fallbackCopy(text)) done(); else showStatus("コピーに失敗しました。テキスト欄から手動でコピーしてください。");
+          });
+        } else if(fallbackCopy(text)){ done(); }
+        else showStatus("コピーに失敗しました。テキスト欄から手動でコピーしてください。");
+      }
+      function wrapText(ctx,text,maxWidth){
+        const lines=[];
+        text.split("\n").forEach(function(para){
+          if(para===""){ lines.push(""); return; }
+          let cur="";
+          for(let i=0;i<para.length;i++){
+            const test=cur+para[i];
+            if(ctx.measureText(test).width>maxWidth&&cur.length>0){ lines.push(cur); cur=para[i]; }
+            else cur=test;
+          }
+          if(cur.length>0) lines.push(cur);
+        });
+        return lines;
+      }
+      function generateCardImage(){
+        const W=1080,H=1350;
+        const canvas=document.createElement("canvas"); canvas.width=W; canvas.height=H;
+        const ctx=canvas.getContext("2d");
+        const font='"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif';
+        ctx.fillStyle="#f8f4ec"; ctx.fillRect(0,0,W,H);
+        ctx.strokeStyle="#1b4332"; ctx.lineWidth=6; ctx.strokeRect(28,28,W-56,H-56);
+        ctx.strokeStyle="#c49a52"; ctx.lineWidth=2; ctx.strokeRect(44,44,W-88,H-88);
+        const grad=ctx.createLinearGradient(68,68,W-68,246);
+        grad.addColorStop(0,"#1b4332"); grad.addColorStop(1,"#265943");
+        ctx.fillStyle=grad; ctx.fillRect(68,68,W-136,178);
+        ctx.textAlign="center";
+        ctx.fillStyle="#f3dfb0"; ctx.font="700 22px "+font;
+        ctx.fillText("CHRISTMAS GIFT PROMPT CARD",W/2,122);
+        ctx.fillStyle="#ffffff"; ctx.font="800 40px "+font;
+        ctx.fillText("クリスマスプレゼント選び相談カード",W/2,186);
+        ctx.textAlign="left";
+        const rows=[["Q1 贈る相手",getFormattedValue("q1")],["Q2 予算",getFormattedValue("q2")],["Q3 好み・タイプ",getFormattedValue("q3")],["Q4 避けたいもの",getFormattedValue("q4")]];
+        let y=276; const x=68,w=W-136;
+        ctx.fillStyle="#1b4332"; ctx.font="800 26px "+font; ctx.fillText("選んだ条件",x+6,y); y+=18;
+        rows.forEach(function(row){
+          ctx.font="700 25px "+font;
+          const lines=wrapText(ctx,row[1],w-290);
+          const h=Math.max(66,lines.length*34+30);
+          ctx.fillStyle="#ffffff"; ctx.fillRect(x,y,w,h);
+          ctx.strokeStyle="#dfd7c8"; ctx.lineWidth=2; ctx.strokeRect(x,y,w,h);
+          ctx.fillStyle="#e8f1ec"; ctx.fillRect(x+16,y+14,224,38);
+          ctx.fillStyle="#1b4332"; ctx.font="800 21px "+font; ctx.fillText(row[0],x+30,y+41);
+          ctx.fillStyle="#222624"; ctx.font="700 25px "+font;
+          lines.forEach(function(line,i){ ctx.fillText(line,x+260,y+42+i*34); });
+          y+=h+12;
+        });
+        y+=14;
+        ctx.fillStyle="#9b2226"; ctx.font="800 26px "+font;
+        ctx.fillText("AIチャットにそのまま貼れる相談プロンプト",x+6,y); y+=18;
+        const boxH=H-92-y;
+        ctx.fillStyle="#ffffff"; ctx.fillRect(x,y,w,boxH);
+        ctx.strokeStyle="#1b4332"; ctx.lineWidth=3; ctx.strokeRect(x,y,w,boxH);
+        let size=24,lines=[],lh=36;
+        while(size>=17){
+          ctx.font="500 "+size+"px "+font; lh=Math.round(size*1.48);
+          lines=wrapText(ctx,promptOutput.value,w-64);
+          if(lines.length*lh<=boxH-68) break;
+          size-=1;
+        }
+        ctx.fillStyle="#222624"; ctx.font="500 "+size+"px "+font;
+        let ty=y+34+size;
+        lines.forEach(function(line){ if(ty<=y+boxH-18) ctx.fillText(line,x+32,ty); ty+=lh; });
+        ctx.fillStyle="#6c736e"; ctx.font="600 21px "+font; ctx.textAlign="center";
+        ctx.fillText("条件を変えて何度も相談できます｜クリスマスプレゼント選び相談ジェネレーター",W/2,H-56);
+        const save=function(url){ const a=document.createElement("a"); a.href=url; a.download="christmas-gift-prompt.png";
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          showStatus("結果カードをPNG画像として保存しました"); };
+        if(canvas.toBlob){
+          canvas.toBlob(function(blob){
+            if(!blob){ showStatus("画像の生成に失敗しました。"); return; }
+            const url=URL.createObjectURL(blob); save(url);
+            setTimeout(function(){URL.revokeObjectURL(url);},1500);
+          },"image/png");
+        } else { save(canvas.toDataURL("image/png")); }
+      }
+      copyBtn.addEventListener("click",onCopyClick);
+      saveBtn.addEventListener("click",generateCardImage);
+      initOptions(); updateView();
+    })();
+  </script>
+</body>
+</html>
