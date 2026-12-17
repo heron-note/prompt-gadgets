@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>冷蔵庫の残り物で今夜の献立プロンプト組み立てジェネレーター</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --card: #ffffff;
+    --text: #2d2926;
+    --muted: #6e655f;
+    --accent: #e06d3b;
+    --accent-dark: #c55728;
+    --accent-soft: #fff1ea;
+    --green: #3c8c63;
+    --green-dark: #2f7250;
+    --border: #e6dfd5;
+    --shadow: 0 4px 14px rgba(45, 41, 38, 0.06);
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px 14px 48px;
+  }
+
+  header {
+    text-align: center;
+    padding: 14px 8px 20px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+  }
+
+  h1 {
+    font-size: 21px;
+    line-height: 1.35;
+    margin: 0 0 8px;
+    color: var(--text);
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .q-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .q-num {
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .q-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .q-note {
+    font-size: 11px;
+    color: var(--muted);
+    background: #f3efe8;
+    padding: 2px 8px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .opt-btn {
+    appearance: none;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 9px 13px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    font-family: inherit;
+    line-height: 1.2;
+    user-select: none;
+  }
+
+  .opt-btn:active {
+    transform: scale(0.96);
+  }
+
+  .opt-btn.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-dark);
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(224, 109, 59, 0.16);
+  }
+
+  .opt-btn.selected::before {
+    content: "✓ ";
+    font-weight: 800;
+  }
+
+  .toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: -4px 0 14px;
+  }
+
+  .reset-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 6px 8px;
+    font-family: inherit;
+  }
+
+  .result-card {
+    background: #fff;
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    box-shadow: 0 8px 24px rgba(224, 109, 59, 0.1);
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .result-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--accent-dark);
+    margin: 0;
+  }
+
+  .status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+    background: #e9f6ef;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .prompt-box {
+    width: 100%;
+    min-height: 210px;
+    background: #fcfaf7;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: inherit;
+    resize: vertical;
+    margin-bottom: 14px;
+  }
+
+  .prompt-box:focus {
+    outline: 2px solid var(--accent);
+    border-color: transparent;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 480px) {
+    .actions {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .action-btn {
+    appearance: none;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+
+  .action-btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-copy {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-copy:hover {
+    background: var(--accent-dark);
+  }
+
+  .btn-copy.copied {
+    background: var(--green);
+  }
+
+  .btn-image {
+    background: #2d2926;
+    color: #fff;
+  }
+
+  .btn-image:hover {
+    background: #443e3a;
+  }
+
+  .feedback {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 20px;
+    margin-top: 10px;
+    color: var(--green);
+  }
+
+  .hidden-canvas {
+    display: none;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">AIチャット用プロンプト作成</div>
+      <h1>冷蔵庫の残り物で<br>今夜の献立プロンプト組み立て</h1>
+      <p class="subtitle">ボタンを選ぶだけで、AIにそのまま貼れる献立相談文が完成します</p>
+    </header>
+
+    <section class="card" aria-labelledby="q1-heading">
+      <div class="q-header">
+        <div class="q-title-wrap">
+          <span class="q-num">Q1</span>
+          <h2 class="q-title" id="q1-heading">残っている食材は？</h2>
+        </div>
+        <span class="q-note">複数選択</span>
+      </div>
+      <div class="options" id="q1-options"></div>
+    </section>
+
+    <section class="card" aria-labelledby="q2-heading">
+      <div class="q-header">
+        <div class="q-title-wrap">
+          <span class="q-num">Q2</span>
+          <h2 class="q-title" id="q2-heading">手元にある調味料は？</h2>
+        </div>
+        <span class="q-note">複数選択</span>
+      </div>
+      <div class="options" id="q2-options"></div>
+    </section>
+
+    <section class="card" aria-labelledby="q3-heading">
+      <div class="q-header">
+        <div class="q-title-wrap">
+          <span class="q-num">Q3</span>
+          <h2 class="q-title" id="q3-heading">調理に使える時間は？</h2>
+        </div>
+        <span class="q-note">1つ選択</span>
+      </div>
+      <div class="options" id="q3-options"></div>
+    </section>
+
+    <section class="card" aria-labelledby="q4-heading">
+      <div class="q-header">
+        <div class="q-title-wrap">
+          <span class="q-num">Q4</span>
+          <h2 class="q-title" id="q4-heading">避けたい味や食材は？</h2>
+        </div>
+        <span class="q-note">複数選択</span>
+      </div>
+      <div class="options" id="q4-options"></div>
+    </section>
+
+    <div class="toolbar">
+      <button type="button" class="reset-btn" id="reset-btn">選択をすべてリセット</button>
+    </div>
+
+    <section class="result-card" aria-labelledby="result-heading">
+      <div class="result-header">
+        <h2 class="result-title" id="result-heading">完成プロンプト</h2>
+        <span class="status-pill" id="status-pill">リアルタイム更新中</span>
+      </div>
+      <textarea id="prompt-output" class="prompt-box" readonly aria-label="生成されたプロンプト文"></textarea>
+      <div class="actions">
+        <button type="button" class="action-btn btn-copy" id="copy-btn">
+          <span>📋</span><span id="copy-btn-text">プロンプトをコピー</span>
+        </button>
+        <button type="button" class="action-btn btn-image" id="save-img-btn">
+          <span>🖼️</span><span>結果カードを画像保存</span>
+        </button>
+      </div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <canvas id="card-canvas" class="hidden-canvas"></canvas>
+
+  <script>
+    (function () {
+      const DATA = {
+        q1: [
+          "卵", "豚こま肉", "鶏もも肉", "ひき肉", "ウインナー・ベーコン",
+          "豆腐", "納豆", "ちくわ", "ツナ缶", "キャベツ", "玉ねぎ",
+          "にんじん", "もやし", "ピーマン", "きのこ類", "じゃがいも",
+          "トマト", "チーズ", "ごはん", "うどん・麺類"
+        ],
+        q2: [
+          "醤油", "みりん", "料理酒", "砂糖", "塩・こしょう", "味噌",
+          "マヨネーズ", "ケチャップ", "めんつゆ", "ポン酢", "ごま油",
+          "オリーブオイル", "鶏ガラスープの素", "コンソメ", "焼肉のたれ",
+          "カレー粉", "にんにく・しょうがチューブ", "オイスターソース"
+        ],
+        q3: [
+          "10分以内（超時短）",
+          "15分くらい",
+          "20〜30分",
+          "30分以上（じっくりOK）"
+        ],
+        q4: [
+          "特になし",
+          "辛いもの",
+          "酸っぱいもの",
+          "甘いおかず",
+          "こってり・油っこいもの",
+          "生もの",
+          "にんにく・強い香り",
+          "乳製品",
+          "揚げ物調理",
+          "魚介類"
+        ]
+      };
+
+      const state = {
+        q1: new Set(),
+        q2: new Set(),
+        q3: "15分くらい",
+        q4: new Set(["特になし"])
+      };
+
+      const containers = {
+        q1: document.getElementById("q1-options"),
+        q2: document.getElementById("q2-options"),
+        q3: document.getElementById("q3-options"),
+        q4: document.getElementById("q4-options")
+      };
+
+      const promptOutput = document.getElementById("prompt-output");
+      const copyBtn = document.getElementById("copy-btn");
+      const copyBtnText = document.getElementById("copy-btn-text");
+      const saveImgBtn = document.getElementById("save-img-btn");
+      const resetBtn = document.getElementById("reset-btn");
+      const feedback = document.getElementById("feedback");
+      const statusPill = document.getElementById("status-pill");
+
+      let copyTimer = null;
+
+      function renderOptions() {
+        renderGroup("q1", true);
+        renderGroup("q2", true);
+        renderGroup("q3", false);
+        renderGroup("q4", true);
+      }
+
+      function renderGroup(key, isMulti) {
+        const container = containers[key];
+        container.innerHTML = "";
+
+        DATA[key].forEach((label) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn";
+          btn.textContent = label;
+
+          const isSelected = isMulti ? state[key].has(label) : state[key] === label;
+          if (isSelected) {
+            btn.classList.add("selected");
+            btn.setAttribute("aria-pressed", "true");
+          } else {
+            btn.setAttribute("aria-pressed", "false");
+          }
+
+          btn.addEventListener("click", () => {
+            if (isMulti) {
+              if (key === "q4") {
+                handleQ4Toggle(label);
+              } else {
+                if (state[key].has(label)) {
+                  state[key].delete(label);
+                } else {
+                  state[key].add(label);
+                }
+              }
+            } else {
+              state[key] = label;
+            }
+            renderGroup(key, isMulti);
+            updatePrompt();
+          });
+
+          container.appendChild(btn);
+        });
+      }
+
+      function handleQ4Toggle(label) {
+        if (label === "特になし") {
+          state.q4.clear();
+          state.q4.add("特になし");
+        } else {
+          state.q4.delete("特になし");
+          if (state.q4.has(label)) {
+            state.q4.delete(label);
+          } else {
+            state.q4.add(label);
+          }
+          if (state.q4.size === 0) {
+            state.q4.add("特になし");
+          }
+        }
+      }
+
+      function getSummaryLists() {
+        const ingredients = Array.from(state.q1);
+        const seasonings = Array.from(state.q2);
+        const time = state.q3 || "指定なし";
+        const avoid = Array.from(state.q4);
+        return { ingredients, seasonings, time, avoid };
+      }
+
+      function buildPromptText() {
+        const { ingredients, seasonings, time, avoid } = getSummaryLists();
+
+        const ingText = ingredients.length > 0
+          ? ingredients.join("、")
+          : "（上のQ1から食材を選んでください）";
+
+        const seaText = seasonings.length > 0
+          ? seasonings.join("、")
+          : "基本的な調味料（おまかせ）";
+
+        const avoidText = avoid.length > 0
+          ? avoid.join("、")
+          : "特になし";
+
+        return [
+          "残り物だけで作れる今夜の献立と手順を提案してください。",
+          "買い足しはせず、以下の条件だけで作れるレシピを2〜3案お願いします。",
+          "",
+          "【残っている食材】",
+          ingText,
+          "",
+          "【手元にある調味料】",
+          seaText,
+          "",
+          "【調理に使える時間】",
+          time,
+          "",
+          "【避けたい味や食材】",
+          avoidText,
+          "",
+          "それぞれの献立について、材料の目安量・簡単な調理手順・美味しく作るコツも教えてください。"
+        ].join("\n");
+      }
+
+      function updatePrompt() {
+        promptOutput.value = buildPromptText();
+        const count = state.q1.size + state.q2.size;
+        statusPill.textContent = count > 0 ? `選択中: 食材${state.q1.size}・調味料${state.q2.size}` : "食材を選んでください";
+      }
+
+      async function copyPrompt() {
+        const text = promptOutput.value;
+        let success = false;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            success = true;
+          } catch (e) {
+            success = fallbackCopy(text);
+          }
+        } else {
+          success = fallbackCopy(text);
+        }
+
+        if (success) {
+          copyBtn.classList.add("copied");
+          copyBtnText.textContent = "コピーしました";
+          feedback.textContent = "コピーしました！AIチャットにそのまま貼り付けて使えます。";
+
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            copyBtn.classList.remove("copied");
+            copyBtnText.textContent = "プロンプトをコピー";
+          }, 1800);
+        } else {
+          feedback.textContent = "コピーに失敗しました。テキスト欄から手動でコピーしてください。";
+        }
+      }
+
+      function fallbackCopy(text) {
+        try {
+          promptOutput.focus();
+          promptOutput.select();
+          const ok = document.execCommand("copy");
+          window.getSelection().removeAllRanges();
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function wrapJapaneseText(ctx, text, maxWidth) {
+        const lines = [];
+        const chars = Array.from(text);
+        let current = "";
+
+        for (let i = 0; i < chars.length; i++) {
+          const testLine = current + chars[i];
+          if (ctx.measureText(testLine).width > maxWidth && current !== "") {
+            lines.push(current);
+            current = chars[i];
+          } else {
+            current = testLine;
+          }
+        }
+        if (current) {
+          lines.push(current);
+        }
+        return lines;
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function saveResultCardImage() {
+        const canvas = document.getElementById("card-canvas");
+        const ctx = canvas.getContext("2d");
+        const { ingredients, seasonings, time, avoid } = getSummaryLists();
+
+        const width = 1080;
+        const padX = 72;
+        const innerW = width - padX * 2;
+        const boxPadX = 36;
+        const textMaxW = innerW - boxPadX * 2;
+        const fontFamily = '-apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif';
+
+        const sections = [
+          {
+            label: "Q1. 残っている食材",
+            value: ingredients.length > 0 ? ingredients.join(" ／ ") : "指定なし"
+          },
+          {
+            label: "Q2. 手元にある調味料",
+            value: seasonings.length > 0 ? seasonings.join(" ／ ") : "基本的な調味料（おまかせ）"
+          },
+          {
+            label: "Q3. 調理に使える時間",
+            value: time
+          },
+          {
+            label: "Q4. 避けたい味や食材",
+            value: avoid.length > 0 ? avoid.join(" ／ ") : "特になし"
+          }
+        ];
+
+        // 事前に高さを計算
+        ctx.font = `500 32px ${fontFamily}`;
+        const sectionLayouts = sections.map((sec) => {
+          const lines = wrapJapaneseText(ctx, sec.value, textMaxW);
+          const boxH = 54 + lines.length * 46 + 26;
+          return { ...sec, lines, boxH };
+        });
+
+        const headerH = 230;
+        const footerH = 165;
+        const gap = 24;
+        const sectionsTotalH = sectionLayouts.reduce((sum, s) => sum + s.boxH, 0) + gap * (sectionLayouts.length - 1);
+        const height = Math.max(1080, headerH + sectionsTotalH + footerH + 64);
+
+        canvas.width = width;
+        canvas.height = height;
+
+        // 背景
+        ctx.fillStyle = "#faf7f2";
+        ctx.fillRect(0, 0, width, height);
+
+        // 上部アクセント帯
+        ctx.fillStyle = "#e06d3b";
+        ctx.fillRect(0, 0, width, 18);
+
+        // ヘッダー
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
+
+        ctx.fillStyle = "#fff1ea";
+        drawRoundedRect(ctx, padX, 54, 340, 46, 23);
+        ctx.fill();
+
+        ctx.fillStyle = "#c55728";
+        ctx.font = `700 22px ${fontFamily}`;
+        ctx.fillText("今夜の献立リクエストカード", padX + 26, 85);
+
+        ctx.fillStyle = "#6e655f";
+        ctx.font = `500 24px ${fontFamily}`;
+        const dateW = ctx.measureText(dateStr).width;
+        ctx.fillText(dateStr, width - padX - dateW, 86);
+
+        ctx.fillStyle = "#2d2926";
+        ctx.font = `800 44px ${fontFamily}`;
+        ctx.fillText("冷蔵庫の残り物メモ", padX, 162);
+
+        ctx.fillStyle = "#6e655f";
+        ctx.font = `500 24px ${fontFamily}`;
+        ctx.fillText("残り物だけで作れる今夜の献立と手順を提案して", padX, 204);
+
+        // セクションカード描画
+        let curY = headerH + 16;
+        sectionLayouts.forEach((sec) => {
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = "#e6dfd5";
+          ctx.lineWidth = 3;
+          drawRoundedRect(ctx, padX, curY, innerW, sec.boxH, 22);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#e06d3b";
+          ctx.font = `700 24px ${fontFamily}`;
+          ctx.fillText(sec.label, padX + boxPadX, curY + 46);
+
+          ctx.fillStyle = "#2d2926";
+          ctx.font = `500 32px ${fontFamily}`;
+          sec.lines.forEach((line, idx) => {
+            ctx.fillText(line, padX + boxPadX, curY + 98 + idx * 46);
+          });
+
+          curY += sec.boxH + gap;
+        });
+
+        // フッター
+        const footerY = height - footerH + 16;
+        ctx.fillStyle = "#2d2926";
+        drawRoundedRect(ctx, padX, footerY, innerW, 96, 20);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `700 26px ${fontFamily}`;
+        const footerMsg = "🍳 AIに相談して今夜の一品を見つけよう";
+        const msgW = ctx.measureText(footerMsg).width;
+        ctx.fillText(footerMsg, (width - msgW) / 2, footerY + 58);
+
+        // ダウンロード
+        const link = document.createElement("a");
+        link.download = `kondate-card-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}.png`;
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        feedback.textContent = "結果カードを画像で保存しました。";
+      }
+
+      copyBtn.addEventListener("click", copyPrompt);
+      saveImgBtn.addEventListener("click", saveResultCardImage);
+      resetBtn.addEventListener("click", () => {
+        state.q1.clear();
+        state.q2.clear();
+        state.q3 = "15分くらい";
+        state.q4.clear();
+        state.q4.add("特になし");
+        renderOptions();
+        updatePrompt();
+        feedback.textContent = "選択をリセットしました。";
+      });
+
+      renderOptions();
+      updatePrompt();
+    })();
+  </script>
+</body>
+</html>

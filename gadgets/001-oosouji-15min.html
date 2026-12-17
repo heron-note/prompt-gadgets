@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>年末の大掃除を15分ずつ進める段取りプロンプト組み立てジェネレーター</title>
+  <style>
+    :root {
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --text: #222926;
+      --muted: #5e6b65;
+      --border: #d8e0dc;
+      --primary: #1f6f5b;
+      --primary-hover: #175747;
+      --primary-soft: #e6f3ef;
+      --accent: #d97706;
+      --shadow: 0 2px 10px rgba(20, 40, 32, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 14px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+      padding: 10px 4px 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 20px;
+      line-height: 1.35;
+      margin: 0 0 6px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .q-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .q-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .q-num {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+
+    .q-hint {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.08s;
+      text-align: left;
+      line-height: 1.3;
+      flex: 1 1 calc(50% - 4px);
+      min-width: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .opt-btn:active {
+      transform: scale(0.98);
+    }
+
+    .opt-btn::after {
+      content: "";
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid #c5d0ca;
+      background: #fff;
+      transition: all 0.15s;
+    }
+
+    .opt-btn[data-multi="true"]::after {
+      border-radius: 4px;
+    }
+
+    .opt-btn.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: #104236;
+    }
+
+    .opt-btn.selected::after {
+      border-color: var(--primary);
+      background: var(--primary);
+      box-shadow: inset 0 0 0 3px #fff;
+    }
+
+    .opt-btn[data-multi="true"].selected::after {
+      box-shadow: none;
+      background: var(--primary);
+      background-image: linear-gradient(135deg, transparent 45%, #fff 45%, #fff 55%, transparent 55%);
+      position: relative;
+      content: "✓";
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: none;
+    }
+
+    .output-card {
+      background: #ffffff;
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 18px;
+      box-shadow: 0 4px 16px rgba(31, 111, 91, 0.12);
+    }
+
+    .output-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .output-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .reset-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #f8faf9;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .reset-btn:active {
+      background: #ecefed;
+    }
+
+    .prompt-box {
+      width: 100%;
+      min-height: 230px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f9fbfa;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.65;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .prompt-box:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .copy-btn {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.08s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .copy-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.99);
+    }
+
+    .copy-btn.copied {
+      background: var(--accent);
+    }
+
+    .copy-status {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 20px;
+      margin-top: 8px;
+      color: var(--primary);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+
+    @media (max-width: 380px) {
+      .opt-btn {
+        flex: 1 1 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">AIチャット貼付用プロンプト作成</div>
+      <h1>年末の大掃除を15分ずつ進める<br>段取りプロンプト組み立て</h1>
+      <p class="subtitle">Q1〜Q4をタップするだけで、あなた専用の掃除段取り依頼文が完成します。</p>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="q1-label">
+        <div class="q-header">
+          <h2 class="q-title" id="q1-label"><span class="q-num">Q1</span>掃除したい場所</h2>
+          <span class="q-hint">1つ選択</span>
+        </div>
+        <div class="options" id="q1-options"></div>
+      </section>
+
+      <section class="card" aria-labelledby="q2-label">
+        <div class="q-header">
+          <h2 class="q-title" id="q2-label"><span class="q-num">Q2</span>1回に使える時間</h2>
+          <span class="q-hint">1つ選択</span>
+        </div>
+        <div class="options" id="q2-options"></div>
+      </section>
+
+      <section class="card" aria-labelledby="q3-label">
+        <div class="q-header">
+          <h2 class="q-title" id="q3-label"><span class="q-num">Q3</span>苦手な作業</h2>
+          <span class="q-hint">複数選択OK</span>
+        </div>
+        <div class="options" id="q3-options"></div>
+      </section>
+
+      <section class="card" aria-labelledby="q4-label">
+        <div class="q-header">
+          <h2 class="q-title" id="q4-label"><span class="q-num">Q4</span>手元にある道具</h2>
+          <span class="q-hint">複数選択OK</span>
+        </div>
+        <div class="options" id="q4-options"></div>
+      </section>
+
+      <section class="output-card" aria-labelledby="output-label">
+        <div class="output-head">
+          <h2 class="output-title" id="output-label">完成プロンプト（そのままAIに貼付OK）</h2>
+          <button type="button" class="reset-btn" id="reset-btn">初期値に戻す</button>
+        </div>
+        <textarea id="prompt-output" class="prompt-box" readonly aria-label="生成されたプロンプト"></textarea>
+        <button type="button" class="copy-btn" id="copy-btn">プロンプトをコピーする</button>
+        <div class="copy-status" id="copy-status" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <p class="footer-note">※生成されたテキストはそのまま編集・コピーしてAIチャットに貼り付けて使えます。</p>
+  </div>
+
+  <script>
+    (function () {
+      var QUESTIONS = {
+        q1: {
+          multi: false,
+          items: [
+            { id: "kitchen", label: "キッチン（コンロ・シンク）", text: "キッチン（コンロ・シンク・作業台まわり）" },
+            { id: "bath", label: "お風呂・洗面所", text: "お風呂・洗面所（鏡・排水口・水垢まわり）" },
+            { id: "living", label: "リビング・床・棚", text: "リビング（床・テレビ周り・棚のホコリ）" },
+            { id: "window", label: "窓・サッシ・ベランダ", text: "窓ガラス・サッシの溝・ベランダ" },
+            { id: "entrance", label: "玄関・廊下・トイレ", text: "玄関・靴箱・廊下・トイレ" },
+            { id: "closet", label: "クローゼット・押し入れ", text: "クローゼット・押し入れの整理と掃除" }
+          ]
+        },
+        q2: {
+          multi: false,
+          items: [
+            { id: "15m", label: "15分（1セットだけ）", text: "15分（1セットで完結させたい）" },
+            { id: "30m", label: "30分（15分×2セット）", text: "30分（15分×2セット）" },
+            { id: "45m", label: "45分（15分×3セット）", text: "45分（15分×3セット）" },
+            { id: "60m", label: "60分（15分×4セット）", text: "60分（15分×4セット・途中に小休憩あり）" }
+          ]
+        },
+        q3: {
+          multi: true,
+          items: [
+            { id: "oil", label: "油汚れ・ぬめり落とし", text: "油汚れや排水口などのぬめり落とし" },
+            { id: "high", label: "高い場所・踏み台作業", text: "高い場所や踏み台を使う作業" },
+            { id: "heavy", label: "家具の移動・力仕事", text: "重い家具の移動やゴシゴシこする力仕事" },
+            { id: "gap", label: "細かい隙間・ホコリ取り", text: "細かい隙間の掃除やホコリ取り" },
+            { id: "sort", label: "捨てる判断・仕分け", text: "物を捨てるか迷う仕分け作業" },
+            { id: "smell", label: "強い洗剤・ニオイ", text: "強い洗剤の使用やニオイがきつい作業" }
+          ]
+        },
+        q4: {
+          multi: true,
+          items: [
+            { id: "vacuum", label: "掃除機・フロアワイパー", text: "掃除機・フロアワイパー" },
+            { id: "cloth", label: "雑巾・マイクロファイバー", text: "雑巾・マイクロファイバークロス" },
+            { id: "neutral", label: "中性洗剤・住居用洗剤", text: "中性洗剤・住居用クリーナー" },
+            { id: "soda", label: "重曹・クエン酸・セスキ", text: "重曹・クエン酸・セスキ炭酸ソーダ" },
+            { id: "brush", label: "古歯ブラシ・メラミン", text: "使い古しの歯ブラシ・メラミンスポンジ" },
+            { id: "paper", label: "ゴミ袋・キッチンペーパー", text: "ゴミ袋・キッチンペーパー・新聞紙" },
+            { id: "glove", label: "ゴム手袋・マスク", text: "ゴム手袋・マスク" }
+          ]
+        }
+      };
+
+      var DEFAULT_STATE = {
+        q1: ["kitchen"],
+        q2: ["30m"],
+        q3: ["oil"],
+        q4: ["cloth", "neutral", "paper"]
+      };
+
+      var state = {
+        q1: DEFAULT_STATE.q1.slice(),
+        q2: DEFAULT_STATE.q2.slice(),
+        q3: DEFAULT_STATE.q3.slice(),
+        q4: DEFAULT_STATE.q4.slice()
+      };
+
+      var promptOutput = document.getElementById("prompt-output");
+      var copyBtn = document.getElementById("copy-btn");
+      var copyStatus = document.getElementById("copy-status");
+      var resetBtn = document.getElementById("reset-btn");
+      var copyTimer = null;
+
+      function getSelectedTexts(qKey) {
+        var ids = state[qKey];
+        var items = QUESTIONS[qKey].items;
+        var result = [];
+        for (var i = 0; i < items.length; i++) {
+          if (ids.indexOf(items[i].id) !== -1) {
+            result.push(items[i].text);
+          }
+        }
+        return result;
+      }
+
+      function buildPrompt() {
+        var place = getSelectedTexts("q1")[0] || "自宅の気になる場所";
+        var duration = getSelectedTexts("q2")[0] || "15分";
+        var dislikes = getSelectedTexts("q3");
+        var tools = getSelectedTexts("q4");
+
+        var dislikeText = dislikes.length > 0
+          ? dislikes.join("、")
+          : "特になし（ただし無理のない軽めの作業を希望）";
+
+        var toolText = tools.length > 0
+          ? tools.join("、")
+          : "家にある身近なもの（雑巾・ゴミ袋・水拭き中心）";
+
+        var lines = [
+          "年末の大掃除を無理なく進めるため、以下の条件に合わせて15分単位の段取り表を作ってください。",
+          "",
+          "【私の条件】",
+          "・掃除したい場所：" + place,
+          "・1回に使える時間：" + duration,
+          "・苦手な作業（なるべく負担を減らしたい）：" + dislikeText,
+          "・手元にある道具（買い足さずこれで完結させたい）：" + toolText,
+          "",
+          "【段取り表に入れてほしい内容】",
+          "1. 15分単位のタイムテーブル（準備・作業・片付けまで具体的な手順つき）",
+          "2. 苦手な作業をラクに乗り切るコツや、つけ置き・拭き取りなどの時短アイデア",
+          "3. 手元にある道具だけで仕上げる具体的な使い方",
+          "4. 途中で疲れて中断しても「今日はここまででOK」と思える達成ライン"
+        ];
+
+        return lines.join("\n");
+      }
+
+      function renderOptions(qKey) {
+        var container = document.getElementById(qKey + "-options");
+        var config = QUESTIONS[qKey];
+        container.innerHTML = "";
+
+        for (var i = 0; i < config.items.length; i++) {
+          (function (item) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "opt-btn";
+            btn.textContent = item.label;
+            btn.setAttribute("data-id", item.id);
+            if (config.multi) {
+              btn.setAttribute("data-multi", "true");
+            }
+
+            var isSelected = state[qKey].indexOf(item.id) !== -1;
+            if (isSelected) {
+              btn.classList.add("selected");
+            }
+            btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+
+            btn.addEventListener("click", function () {
+              if (config.multi) {
+                var idx = state[qKey].indexOf(item.id);
+                if (idx === -1) {
+                  state[qKey].push(item.id);
+                } else {
+                  state[qKey].splice(idx, 1);
+                }
+              } else {
+                state[qKey] = [item.id];
+              }
+              updateUI();
+            });
+
+            container.appendChild(btn);
+          })(config.items[i]);
+        }
+      }
+
+      function updateUI() {
+        var keys = ["q1", "q2", "q3", "q4"];
+        for (var k = 0; k < keys.length; k++) {
+          var qKey = keys[k];
+          var buttons = document.getElementById(qKey + "-options").getElementsByTagName("button");
+          for (var i = 0; i < buttons.length; i++) {
+            var id = buttons[i].getAttribute("data-id");
+            var active = state[qKey].indexOf(id) !== -1;
+            if (active) {
+              buttons[i].classList.add("selected");
+            } else {
+              buttons[i].classList.remove("selected");
+            }
+            buttons[i].setAttribute("aria-pressed", active ? "true" : "false");
+          }
+        }
+        promptOutput.value = buildPrompt();
+      }
+
+      function showCopiedFeedback() {
+        if (copyTimer) {
+          clearTimeout(copyTimer);
+        }
+        copyBtn.textContent = "コピーしました";
+        copyBtn.classList.add("copied");
+        copyStatus.textContent = "コピーしました";
+
+        copyTimer = setTimeout(function () {
+          copyBtn.textContent = "プロンプトをコピーする";
+          copyBtn.classList.remove("copied");
+          copyStatus.textContent = "";
+        }, 2500);
+      }
+
+      function fallbackCopy(text) {
+        promptOutput.focus();
+        promptOutput.select();
+        try {
+          document.execCommand("copy");
+          showCopiedFeedback();
+        } catch (e) {
+          copyStatus.textContent = "選択したテキストを手動でコピーしてください";
+        }
+      }
+
+      copyBtn.addEventListener("click", function () {
+        var text = promptOutput.value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showCopiedFeedback();
+          }, function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      resetBtn.addEventListener("click", function () {
+        state = {
+          q1: DEFAULT_STATE.q1.slice(),
+          q2: DEFAULT_STATE.q2.slice(),
+          q3: DEFAULT_STATE.q3.slice(),
+          q4: DEFAULT_STATE.q4.slice()
+        };
+        copyStatus.textContent = "";
+        updateUI();
+      });
+
+      renderOptions("q1");
+      renderOptions("q2");
+      renderOptions("q3");
+      renderOptions("q4");
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
