@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ふるさと納税 駆け込み相談プロンプト作成ツール</title>
+<meta name="description" content="予算と欲しい返礼品を選ぶだけ。締切前の駆け込み手順プロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ふるさと納税 駆け込み相談">
+<meta property="og:description" content="予算と欲しい返礼品を選ぶだけ。締切前の駆け込み手順プロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/006-furusato-kakekomi.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/006-furusato-kakekomi-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ふるさと納税 駆け込み相談">
+<meta name="twitter:description" content="予算と欲しい返礼品を選ぶだけ。締切前の駆け込み手順プロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/006-furusato-kakekomi-v4.jpg">
+<style>
+  :root {
+    --primary: #d9534f;
+    --primary-dark: #c9302c;
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #333333;
+    --muted: #666666;
+    --border: #dddddd;
+    --selected-bg: #fff5f5;
+    --selected-border: #d9534f;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 16px;
+  }
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 12px;
+    padding: 24px 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  }
+  h1 {
+    font-size: 1.35rem;
+    color: var(--primary);
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .subtitle {
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .question-block {
+    margin-bottom: 22px;
+  }
+  .q-title {
+    font-size: 0.95rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge {
+    font-size: 0.7rem;
+    background: #eeeeee;
+    color: #555555;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: normal;
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .opt-btn {
+    appearance: none;
+    background: #ffffff;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 0.9rem;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    flex: 1 1 auto;
+    min-width: 110px;
+    text-align: center;
+  }
+  .opt-btn:hover {
+    border-color: #bbb;
+  }
+  .opt-btn.selected {
+    background: var(--selected-bg);
+    border-color: var(--selected-border);
+    color: var(--primary-dark);
+    font-weight: bold;
+  }
+  .output-section {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--border);
+  }
+  .output-label {
+    font-size: 0.95rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+    display: block;
+  }
+  textarea {
+    width: 100%;
+    height: 290px;
+    padding: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text);
+    background: #fcfcfc;
+    resize: vertical;
+    font-family: inherit;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .copy-btn {
+    flex: 1;
+    appearance: none;
+    border: none;
+    background: var(--primary);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: bold;
+    padding: 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  .copy-btn:hover {
+    background-color: var(--primary-dark);
+  }
+  .copy-btn.copied {
+    background-color: #28a745;
+  }
+  .note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 10px;
+    text-align: center;
+  }
+  @media (max-width: 480px) {
+    .container {
+      padding: 18px 14px;
+    }
+    .opt-btn {
+      font-size: 0.85rem;
+      padding: 8px 10px;
+      min-width: 45%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>ふるさと納税 駆け込み相談</h1>
+  <p class="subtitle">条件をタップして、AIチャットにそのまま貼れる相談プロンプトを作成</p>
+
+  <div class="question-block" data-q="q1" data-type="single">
+    <div class="q-title">Q1. 予算感 <span class="badge">単一選択</span></div>
+    <div class="options">
+      <button type="button" class="opt-btn selected" data-val="1万円以内">1万円以内</button>
+      <button type="button" class="opt-btn" data-val="1〜3万円">1〜3万円</button>
+      <button type="button" class="opt-btn" data-val="3〜5万円">3〜5万円</button>
+      <button type="button" class="opt-btn" data-val="5万円以上">5万円以上</button>
+    </div>
+  </div>
+
+  <div class="question-block" data-q="q2" data-type="multi">
+    <div class="q-title">Q2. 欲しい返礼品 <span class="badge">複数選択可</span></div>
+    <div class="options">
+      <button type="button" class="opt-btn" data-val="お肉・海鮮">お肉・海鮮</button>
+      <button type="button" class="opt-btn" data-val="お米・果物">お米・果物</button>
+      <button type="button" class="opt-btn" data-val="日用品・消耗品">日用品・消耗品</button>
+      <button type="button" class="opt-btn" data-val="旅行・体験">旅行・体験</button>
+      <button type="button" class="opt-btn selected" data-val="特になし">特になし</button>
+    </div>
+  </div>
+
+  <div class="question-block" data-q="q3" data-type="single">
+    <div class="q-title">Q3. 家族構成 <span class="badge">単一選択</span></div>
+    <div class="options">
+      <button type="button" class="opt-btn selected" data-val="ひとり">ひとり</button>
+      <button type="button" class="opt-btn" data-val="夫婦2人">夫婦2人</button>
+      <button type="button" class="opt-btn" data-val="子どもあり">子どもあり</button>
+    </div>
+  </div>
+
+  <div class="question-block" data-q="q4" data-type="single">
+    <div class="q-title">Q4. 進み具合 <span class="badge">単一選択</span></div>
+    <div class="options">
+      <button type="button" class="opt-btn selected" data-val="まだ何もしていない">まだ何もしていない</button>
+      <button type="button" class="opt-btn" data-val="少し寄付した">少し寄付した</button>
+      <button type="button" class="opt-btn" data-val="上限額が分からない">上限額が分からない</button>
+    </div>
+  </div>
+
+  <div class="output-section">
+    <label for="promptOutput" class="output-label">完成プロンプト（編集も可能です）</label>
+    <textarea id="promptOutput" readonly></textarea>
+    <button type="button" id="copyBtn" class="copy-btn">プロンプトをコピー</button>
+    <p class="note">※実際の控除上限額や税額は、必ず各ポータルサイトや自治体の公式シミュレーション等でご確認ください。</p>
+  </div>
+</div>
+
+<script>
+(function() {
+  var state = {
+    q1: '1万円以内',
+    q2: ['特になし'],
+    q3: 'ひとり',
+    q4: 'まだ何もしていない'
+  };
+
+  var textarea = document.getElementById('promptOutput');
+  var copyBtn = document.getElementById('copyBtn');
+
+  function buildPrompt() {
+    var giftsText = state.q2.join('、');
+    var prompt = [
+      'ふるさと納税の締切前（12月31日まで）の駆け込み寄付について相談させてください。',
+      '',
+      '【私の条件】',
+      '・予算感：' + state.q1,
+      '・欲しい返礼品：' + giftsText,
+      '・家族構成：' + state.q3,
+      '・現在の進み具合：' + state.q4,
+      '',
+      '【提案してほしい内容】',
+      '1. 上記の条件に合う返礼品カテゴリの選び方（冷凍庫の容量や消費ペース、使い勝手の観点も含めて具体的に）',
+      '2. 12月31日までの駆け込み手順を、見やすいチェックリスト形式で整理（上限額の確認、決済完了の締切タイミング、ワンストップ特例申請の提出期限やオンライン申請の確認など）',
+      '',
+      '【注意事項】',
+      '・具体的な税額や控除上限額は断定せず、必ず公式シミュレーション等で確認するよう案内してください。',
+      '',
+      '上記の内容を1枚の画像レポートとして描いてください（縦長4:5、文字は大きく読みやすく、誤字なし）'
+    ].join('\n');
+
+    textarea.value = prompt;
+  }
+
+  var blocks = document.querySelectorAll('.question-block');
+  blocks.forEach(function(block) {
+    var qKey = block.getAttribute('data-q');
+    var type = block.getAttribute('data-type');
+    var buttons = block.querySelectorAll('.opt-btn');
+
+    buttons.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var val = btn.getAttribute('data-val');
+
+        if (type === 'single') {
+          buttons.forEach(function(b) { b.classList.remove('selected'); });
+          btn.classList.add('selected');
+          state[qKey] = val;
+        } else {
+          if (val === '特になし') {
+            buttons.forEach(function(b) { b.classList.remove('selected'); });
+            btn.classList.add('selected');
+            state[qKey] = ['特になし'];
+          } else {
+            var noneBtn = block.querySelector('.opt-btn[data-val="特になし"]');
+            if (noneBtn) noneBtn.classList.remove('selected');
+            btn.classList.toggle('selected');
+
+            var selectedVals = [];
+            buttons.forEach(function(b) {
+              if (b.classList.contains('selected')) {
+                selectedVals.push(b.getAttribute('data-val'));
+              }
+            });
+
+            if (selectedVals.length === 0) {
+              if (noneBtn) noneBtn.classList.add('selected');
+              state[qKey] = ['特になし'];
+            } else {
+              state[qKey] = selectedVals;
+            }
+          }
+        }
+        buildPrompt();
+      });
+    });
+  });
+
+  copyBtn.addEventListener('click', function() {
+    var text = textarea.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showCopied).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  function fallbackCopy() {
+    textarea.removeAttribute('readonly');
+    textarea.select();
+    textarea.setSelectionRange(0, 99999);
+    try {
+      document.execCommand('copy');
+      showCopied();
+    } catch (e) {}
+    textarea.setAttribute('readonly', 'readonly');
+    window.getSelection().removeAllRanges();
+  }
+
+  var timer = null;
+  function showCopied() {
+    copyBtn.textContent = 'コピーしました';
+    copyBtn.classList.add('copied');
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function() {
+      copyBtn.textContent = 'プロンプトをコピー';
+      copyBtn.classList.remove('copied');
+    }, 2000);
+  }
+
+  buildPrompt();
+})();
+</script>
+</body>
+</html>

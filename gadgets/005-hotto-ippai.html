@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>寒い夜のほっとする一杯プラン｜プロンプト組み立て</title>
+<meta name="description" content="気分と家にあるものを選ぶだけ。温かい一杯3案のプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="寒い夜のほっとする一杯">
+<meta property="og:description" content="気分と家にあるものを選ぶだけ。温かい一杯3案のプロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/005-hotto-ippai.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/005-hotto-ippai-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="寒い夜のほっとする一杯">
+<meta name="twitter:description" content="気分と家にあるものを選ぶだけ。温かい一杯3案のプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/005-hotto-ippai-v4.jpg">
+<style>
+  :root {
+    --bg: #f6f1eb;
+    --card: #ffffff;
+    --text: #3a2e28;
+    --muted: #7a6a60;
+    --accent: #b85d3b;
+    --accent-light: #faede7;
+    --border: #e3d8ce;
+    --btn-bg: #fcfaf8;
+    --success: #3b7a57;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  header {
+    text-align: center;
+    padding: 12px 0 20px;
+  }
+  h1 {
+    font-size: 1.35rem;
+    margin: 0 0 6px;
+    color: var(--text);
+  }
+  header p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin: 0;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(58, 46, 40, 0.04);
+  }
+  .q-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .opt-btn {
+    appearance: none;
+    border: 1.5px solid var(--border);
+    background: var(--btn-bg);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    flex: 1 1 auto;
+    min-width: calc(50% - 8px);
+    text-align: center;
+  }
+  .opt-btn:hover {
+    border-color: var(--accent);
+  }
+  .opt-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .output-card label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.98rem;
+    margin-bottom: 10px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 220px;
+    padding: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text);
+    background: #fcfaf8;
+    resize: vertical;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .copy-btn {
+    flex: 1;
+    appearance: none;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 13px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .copy-btn.copied {
+    background: var(--success);
+  }
+  .reset-btn {
+    appearance: none;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 13px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .note {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin: 12px 0 24px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>寒い夜のほっとする一杯プラン</h1>
+    <p>ボタンを選ぶだけで、AIチャット用プロンプトが完成します</p>
+  </header>
+
+  <section class="card" data-q="q1">
+    <div class="q-title">Q1. 今の気分は？ <span class="badge">1つ選択</span></div>
+    <div class="options">
+      <button type="button" class="opt-btn selected" data-value="ほっと温まりたい">ほっと温まりたい</button>
+      <button type="button" class="opt-btn" data-value="眠る前に落ち着きたい">眠る前に落ち着きたい</button>
+      <button type="button" class="opt-btn" data-value="甘いものがほしい">甘いものがほしい</button>
+      <button type="button" class="opt-btn" data-value="すっきりしたい">すっきりしたい</button>
+    </div>
+  </section>
+
+  <section class="card" data-q="q2">
+    <div class="q-title">Q2. 家にあるものは？ <span class="badge">複数選択可</span></div>
+    <div class="options">
+      <button type="button" class="opt-btn" data-value="牛乳・豆乳">牛乳・豆乳</button>
+      <button type="button" class="opt-btn" data-value="紅茶・ほうじ茶">紅茶・ほうじ茶</button>
+      <button type="button" class="opt-btn" data-value="ココア">ココア</button>
+      <button type="button" class="opt-btn" data-value="はちみつ・生姜">はちみつ・生姜</button>
+      <button type="button" class="opt-btn selected" data-value="特になし" data-exclusive="true">特になし</button>
+    </div>
+  </section>
+
+  <section class="card" data-q="q3">
+    <div class="q-title">Q3. 避けたいものは？ <span class="badge">複数選択可</span></div>
+    <div class="options">
+      <button type="button" class="opt-btn" data-value="カフェイン">カフェイン</button>
+      <button type="button" class="opt-btn" data-value="甘さ控えめ">甘さ控えめ</button>
+      <button type="button" class="opt-btn" data-value="乳製品なし">乳製品なし</button>
+      <button type="button" class="opt-btn selected" data-value="特になし" data-exclusive="true">特になし</button>
+    </div>
+  </section>
+
+  <section class="card" data-q="q4">
+    <div class="q-title">Q4. 時間・タイミングは？ <span class="badge">1つ選択</span></div>
+    <div class="options">
+      <button type="button" class="opt-btn selected" data-value="3分でさっと">3分でさっと</button>
+      <button type="button" class="opt-btn" data-value="ゆっくり作る">ゆっくり作る</button>
+      <button type="button" class="opt-btn" data-value="お風呂上がりに">お風呂上がりに</button>
+    </div>
+  </section>
+
+  <section class="card output-card">
+    <label for="output">完成プロンプト（そのままAIチャットに貼り付け）</label>
+    <textarea id="output" readonly></textarea>
+    <div class="actions">
+      <button type="button" class="copy-btn" id="copyBtn">プロンプトをコピー</button>
+      <button type="button" class="reset-btn" id="resetBtn">リセット</button>
+    </div>
+  </section>
+
+  <p class="note">※ 外部通信なし・この端末内だけで動作します。</p>
+</div>
+
+<script>
+(function() {
+  const state = {
+    q1: "ほっと温まりたい",
+    q2: ["特になし"],
+    q3: ["特になし"],
+    q4: "3分でさっと"
+  };
+
+  const multiQuestions = new Set(["q2", "q3"]);
+  const outputEl = document.getElementById("output");
+  const copyBtn = document.getElementById("copyBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  function buildPrompt() {
+    const q2Text = state.q2.length ? state.q2.join("、") : "特になし";
+    const q3Text = state.q3.length ? state.q3.join("、") : "特になし";
+
+    return [
+      "寒い夜にぴったりな「ほっとする温かい一杯」を3案、提案してください。",
+      "",
+      "【希望の条件】",
+      `・気分：${state.q1}`,
+      `・家にあるもの：${q2Text}`,
+      `・避けたいもの・配慮したいこと：${q3Text}`,
+      `・時間／タイミング：${state.q4}`,
+      "",
+      "【出力のルール】",
+      "・各案ごとに「飲み物の名前」「材料（1杯分）」「簡単な作り方（手順）」をわかりやすく書いてください。",
+      "・家にあるものが「特になし」の場合は、お湯や身近な調味料だけで作りやすいもの・コンビニで手に入りやすいものを含めてください。",
+      "・健康効果や効能を断定する表現は使わず、味わいや香り、ひと息つく時間としての楽しみ方を中心に紹介してください。",
+      "",
+      "上記の内容を1枚の画像レポートとして描いてください（縦長4:5、文字は大きく読みやすく、誤字なし）"
+    ].join("\n");
+  }
+
+  function render() {
+    outputEl.value = buildPrompt();
+  }
+
+  document.querySelectorAll(".card[data-q]").forEach(section => {
+    const qKey = section.dataset.q;
+    const buttons = section.querySelectorAll(".opt-btn");
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.value;
+        const isExclusive = btn.dataset.exclusive === "true";
+
+        if (!multiQuestions.has(qKey)) {
+          state[qKey] = val;
+          buttons.forEach(b => b.classList.toggle("selected", b === btn));
+        } else {
+          if (isExclusive) {
+            state[qKey] = [val];
+            buttons.forEach(b => b.classList.toggle("selected", b === btn));
+          } else {
+            const set = new Set(state[qKey].filter(v => v !== "特になし"));
+            if (set.has(val)) {
+              set.delete(val);
+            } else {
+              set.add(val);
+            }
+            if (set.size === 0) {
+              set.add("特になし");
+            }
+            state[qKey] = Array.from(set);
+            buttons.forEach(b => {
+              b.classList.toggle("selected", set.has(b.dataset.value));
+            });
+          }
+        }
+        copyBtn.textContent = "プロンプトをコピー";
+        copyBtn.classList.remove("copied");
+        render();
+      });
+    });
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    const text = outputEl.value;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      outputEl.select();
+      document.execCommand("copy");
+    }
+    copyBtn.textContent = "コピーしました";
+    copyBtn.classList.add("copied");
+    setTimeout(() => {
+      copyBtn.textContent = "プロンプトをコピー";
+      copyBtn.classList.remove("copied");
+    }, 2000);
+  });
+
+  resetBtn.addEventListener("click", () => {
+    state.q1 = "ほっと温まりたい";
+    state.q2 = ["特になし"];
+    state.q3 = ["特になし"];
+    state.q4 = "3分でさっと";
+
+    document.querySelectorAll(".card[data-q]").forEach(section => {
+      const qKey = section.dataset.q;
+      section.querySelectorAll(".opt-btn").forEach(btn => {
+        const val = btn.dataset.value;
+        const selected = multiQuestions.has(qKey)
+          ? state[qKey].includes(val)
+          : state[qKey] === val;
+        btn.classList.toggle("selected", selected);
+      });
+    });
+
+    copyBtn.textContent = "プロンプトをコピー";
+    copyBtn.classList.remove("copied");
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年賀状・年末挨拶プロンプトジェネレーター</title>
+<meta name="description" content="相手と媒体を選ぶだけで挨拶文の相談プロンプト完成。3案を画像レポートで出してくれます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="年賀状・年末挨拶の一文作り">
+<meta property="og:description" content="相手と媒体を選ぶだけで挨拶文の相談プロンプト完成。3案を画像レポートで出してくれます。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/004-nengajo-aisatsu.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/004-nengajo-aisatsu-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="年賀状・年末挨拶の一文作り">
+<meta name="twitter:description" content="相手と媒体を選ぶだけで挨拶文の相談プロンプト完成。3案を画像レポートで出してくれます。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/004-nengajo-aisatsu-v4.jpg">
+<style>
+  :root {
+    --bg: #f8f5f0;
+    --card: #ffffff;
+    --text: #2c2a29;
+    --muted: #6e6a66;
+    --accent: #b83b3b;
+    --accent-light: #fdf0f0;
+    --border: #e0d8ce;
+    --btn-bg: #f5f2ed;
+    --ok: #2e7d32;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 16px;
+  }
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  header {
+    text-align: center;
+    padding: 8px 0;
+  }
+  header h1 {
+    font-size: 1.25rem;
+    color: var(--accent);
+  }
+  header p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .q-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .q-badge {
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.75rem;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+  .q-note {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: auto;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .opt-btn {
+    appearance: none;
+    background: var(--btn-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 8px;
+    font-size: 0.9rem;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+  .opt-btn:hover {
+    border-color: var(--accent);
+  }
+  .opt-btn.selected {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  textarea {
+    width: 100%;
+    height: 220px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text);
+    background: #fcfbfa;
+    resize: vertical;
+  }
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .copy-btn {
+    flex: 1;
+    appearance: none;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 12px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .copy-btn.copied {
+    background: var(--ok);
+  }
+  .reset-btn {
+    appearance: none;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--muted);
+    font-size: 0.85rem;
+    padding: 0 14px;
+    cursor: pointer;
+  }
+  @media (max-width: 400px) {
+    .options { grid-template-columns: 1fr 1fr; }
+    .opt-btn { font-size: 0.85rem; padding: 9px 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>年賀状・年末挨拶 プロンプト生成</h1>
+    <p>選ぶだけで、AIにそのまま貼れる依頼文が完成します</p>
+  </header>
+
+  <section class="card" id="q1-card">
+    <div class="q-title"><span class="q-badge">Q1</span>相手</div>
+    <div class="options" data-group="target" data-multi="false">
+      <button type="button" class="opt-btn selected" data-val="上司・取引先">上司・取引先</button>
+      <button type="button" class="opt-btn" data-val="友人">友人</button>
+      <button type="button" class="opt-btn" data-val="親戚">親戚</button>
+      <button type="button" class="opt-btn" data-val="久しぶりの知人">久しぶりの知人</button>
+    </div>
+  </section>
+
+  <section class="card" id="q2-card">
+    <div class="q-title"><span class="q-badge">Q2</span>媒体</div>
+    <div class="options" data-group="media" data-multi="false">
+      <button type="button" class="opt-btn selected" data-val="年賀状">年賀状</button>
+      <button type="button" class="opt-btn" data-val="LINE・メッセージ">LINE・メッセージ</button>
+      <button type="button" class="opt-btn" data-val="メール">メール</button>
+      <button type="button" class="opt-btn" data-val="SNS投稿">SNS投稿</button>
+    </div>
+  </section>
+
+  <section class="card" id="q3-card">
+    <div class="q-title"><span class="q-badge">Q3</span>雰囲気</div>
+    <div class="options" data-group="tone" data-multi="false">
+      <button type="button" class="opt-btn selected" data-val="丁寧">丁寧</button>
+      <button type="button" class="opt-btn" data-val="温かい">温かい</button>
+      <button type="button" class="opt-btn" data-val="ユーモア少し">ユーモア少し</button>
+      <button type="button" class="opt-btn" data-val="短くさっぱり">短くさっぱり</button>
+    </div>
+  </section>
+
+  <section class="card" id="q4-card">
+    <div class="q-title"><span class="q-badge">Q4</span>入れたい要素<span class="q-note">複数選択可</span></div>
+    <div class="options" data-group="elements" data-multi="true">
+      <button type="button" class="opt-btn selected" data-val="今年の感謝">今年の感謝</button>
+      <button type="button" class="opt-btn" data-val="来年の抱負">来年の抱負</button>
+      <button type="button" class="opt-btn" data-val="近況ひとこと">近況ひとこと</button>
+      <button type="button" class="opt-btn" data-val="健康を気遣う">健康を気遣う</button>
+      <button type="button" class="opt-btn" data-val="特になし">特になし</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="q-title">完成プロンプト</div>
+    <textarea id="output" readonly></textarea>
+    <div class="actions">
+      <button type="button" class="copy-btn" id="copyBtn">コピーする</button>
+      <button type="button" class="reset-btn" id="resetBtn">リセット</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function() {
+  const state = {
+    target: "上司・取引先",
+    media: "年賀状",
+    tone: "丁寧",
+    elements: ["今年の感謝"]
+  };
+
+  const output = document.getElementById("output");
+  const copyBtn = document.getElementById("copyBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  function buildPrompt() {
+    const elemsText = state.elements.length > 0 && !state.elements.includes("特になし")
+      ? state.elements.join("・")
+      : "特になし（標準的な挨拶でまとめてください）";
+
+    return [
+      "以下の条件で、年賀状・年末挨拶の一文を作成してください。",
+      "",
+      `・相手：${state.target}`,
+      `・媒体：${state.media}`,
+      `・雰囲気：${state.tone}`,
+      `・入れたい要素：${elemsText}`,
+      "",
+      "【出力条件】",
+      "・相手と媒体にふさわしい挨拶文を、長さ違い（短め・標準・やや丁寧め）で3案作成してください。",
+      "・そのままコピーして使える自然な日本語にしてください。",
+      "",
+      "上記の内容を1枚の画像レポートとして描いてください（縦長4:5、文字は大きく読みやすく、誤字なし）"
+    ].join("\n");
+  }
+
+  function render() {
+    output.value = buildPrompt();
+  }
+
+  document.querySelectorAll(".options").forEach(groupEl => {
+    const group = groupEl.dataset.group;
+    const isMulti = groupEl.dataset.multi === "true";
+
+    groupEl.querySelectorAll(".opt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.val;
+        if (!isMulti) {
+          groupEl.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          state[group] = val;
+        } else {
+          if (val === "特になし") {
+            groupEl.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            state[group] = ["特になし"];
+          } else {
+            const noneBtn = groupEl.querySelector('[data-val="特になし"]');
+            if (noneBtn) noneBtn.classList.remove("selected");
+            state[group] = state[group].filter(v => v !== "特になし");
+
+            if (btn.classList.contains("selected")) {
+              btn.classList.remove("selected");
+              state[group] = state[group].filter(v => v !== val);
+            } else {
+              btn.classList.add("selected");
+              state[group].push(val);
+            }
+            if (state[group].length === 0 && noneBtn) {
+              noneBtn.classList.add("selected");
+              state[group] = ["特になし"];
+            }
+          }
+        }
+        render();
+      });
+    });
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    const text = output.value;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      output.select();
+      document.execCommand("copy");
+    }
+    copyBtn.textContent = "コピーしました";
+    copyBtn.classList.add("copied");
+    setTimeout(() => {
+      copyBtn.textContent = "コピーする";
+      copyBtn.classList.remove("copied");
+    }, 2000);
+  });
+
+  resetBtn.addEventListener("click", () => {
+    state.target = "上司・取引先";
+    state.media = "年賀状";
+    state.tone = "丁寧";
+    state.elements = ["今年の感謝"];
+
+    document.querySelectorAll(".options").forEach(groupEl => {
+      const group = groupEl.dataset.group;
+      groupEl.querySelectorAll(".opt-btn").forEach(btn => {
+        const val = btn.dataset.val;
+        const active = Array.isArray(state[group])
+          ? state[group].includes(val)
+          : state[group] === val;
+        btn.classList.toggle("selected", active);
+      });
+    });
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
