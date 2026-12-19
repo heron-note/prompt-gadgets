@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>来年の目標を小さな習慣に分解｜プロンプト作成</title>
+<meta name="description" content="分野と使える時間を選ぶだけ。目標を小さな習慣に分解するプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="来年の目標を小さな習慣に分解">
+<meta property="og:description" content="分野と使える時間を選ぶだけ。目標を小さな習慣に分解するプロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/010-mokuhyou-shukan.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/010-mokuhyou-shukan-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="来年の目標を小さな習慣に分解">
+<meta name="twitter:description" content="分野と使える時間を選ぶだけ。目標を小さな習慣に分解するプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/010-mokuhyou-shukan-v4.jpg">
+<style>
+  :root{--bg:#f5f7f6;--card:#ffffff;--text:#1f2933;--muted:#52606d;--border:#d9e2ec;--accent:#2f855a;--accent-dark:#276749;--accent-light:#e6f4ec;--radius:14px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;padding:20px 14px 48px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  .container{max-width:680px;margin:0 auto}
+  header{margin-bottom:18px}
+  h1{font-size:1.35rem;margin:0 0 6px;line-height:1.35}
+  .subtitle{font-size:.9rem;color:var(--muted);margin:0}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  .q-header{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .q-badge{font-size:.75rem;font-weight:700;color:var(--accent-dark);background:var(--accent-light);padding:2px 8px;border-radius:999px}
+  .q-title{font-size:1rem;font-weight:700;margin:0}
+  .q-note{font-size:.8rem;color:var(--muted);margin-left:auto}
+  .options{display:flex;flex-wrap:wrap;gap:8px}
+  .opt-btn{appearance:none;border:1.5px solid var(--border);background:#fff;color:var(--text);font-family:inherit;font-size:.9rem;font-weight:500;padding:10px 14px;border-radius:10px;cursor:pointer;text-align:left;line-height:1.3;min-height:44px}
+  .opt-btn.selected{background:var(--accent-light);border-color:var(--accent);color:var(--accent-dark);font-weight:700}
+  .output-card{background:var(--card);border:1.5px solid var(--accent);border-radius:var(--radius);padding:16px;margin-top:18px}
+  .output-title{font-size:.95rem;font-weight:700;margin:0 0 10px;color:var(--accent-dark)}
+  textarea{width:100%;min-height:290px;padding:12px;font-family:inherit;font-size:.9rem;line-height:1.6;color:var(--text);background:#fafcfb;border:1px solid var(--border);border-radius:10px;resize:vertical;margin-bottom:12px}
+  .copy-btn{width:100%;appearance:none;border:none;background:var(--accent);color:#fff;font-family:inherit;font-size:1rem;font-weight:700;padding:14px 16px;border-radius:10px;cursor:pointer;min-height:48px}
+  .copy-btn.copied{background:#1f5f42}
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>来年の目標を小さな習慣に分解</h1>
+      <p class="subtitle">4つの質問を選ぶだけで、AIにそのまま貼れるプロンプトが完成します。</p>
+    </header>
+    <section class="card"><div class="q-header"><span class="q-badge">Q1</span><h2 class="q-title">目標の分野</h2></div><div class="options" id="q1-options"></div></section>
+    <section class="card"><div class="q-header"><span class="q-badge">Q2</span><h2 class="q-title">目標の大きさ</h2></div><div class="options" id="q2-options"></div></section>
+    <section class="card"><div class="q-header"><span class="q-badge">Q3</span><h2 class="q-title">使える時間</h2></div><div class="options" id="q3-options"></div></section>
+    <section class="card"><div class="q-header"><span class="q-badge">Q4</span><h2 class="q-title">続かない理由・心配</h2><span class="q-note">複数選択可</span></div><div class="options" id="q4-options"></div></section>
+    <section class="output-card">
+      <h2 class="output-title">完成プロンプト</h2>
+      <textarea id="prompt-output" readonly aria-label="完成プロンプト"></textarea>
+      <button type="button" class="copy-btn" id="copy-btn">プロンプトをコピー</button>
+    </section>
+  </div>
+  <script>
+    (function () {
+      var data = {
+        q1: ['健康・体づくり', '仕事・スキル', 'お金・暮らし', '趣味・創作'],
+        q2: ['生活を少し良くしたい', '1年かけて大きく変えたい', '資格や成果など目に見える形にしたい'],
+        q3: ['1日5分', '1日15分', '週末にまとめて'],
+        q4: ['三日坊主になりがち', '忙しくて時間がない', '何から始めればいいか分からない', '特になし']
+      };
+      var state = { q1: data.q1[0], q2: data.q2[0], q3: data.q3[0], q4: ['三日坊主になりがち'] };
+      var outputEl = document.getElementById('prompt-output');
+      var copyBtn = document.getElementById('copy-btn');
+      var copyTimer = null;
+      function renderSingle(containerId, key) {
+        var container = document.getElementById(containerId);
+        container.innerHTML = '';
+        data[key].forEach(function (label) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn' + (state[key] === label ? ' selected' : '');
+          btn.textContent = label;
+          btn.setAttribute('aria-pressed', state[key] === label ? 'true' : 'false');
+          btn.addEventListener('click', function () { state[key] = label; renderSingle(containerId, key); updatePrompt(); });
+          container.appendChild(btn);
+        });
+      }
+      function renderMulti(containerId, key, exclusiveLabel) {
+        var container = document.getElementById(containerId);
+        container.innerHTML = '';
+        data[key].forEach(function (label) {
+          var isSelected = state[key].indexOf(label) !== -1;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn' + (isSelected ? ' selected' : '');
+          btn.textContent = label;
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+          btn.addEventListener('click', function () {
+            if (label === exclusiveLabel) { state[key] = [exclusiveLabel]; } else {
+              var next = state[key].filter(function (item) { return item !== exclusiveLabel; });
+              var idx = next.indexOf(label);
+              if (idx === -1) { next.push(label); } else { next.splice(idx, 1); }
+              state[key] = next.length > 0 ? next : [exclusiveLabel];
+            }
+            renderMulti(containerId, key, exclusiveLabel);
+            updatePrompt();
+          });
+          container.appendChild(btn);
+        });
+      }
+      function updatePrompt() {
+        var concerns = state.q4.join('、');
+        var prompt = [
+          '来年の目標を、無理なく続けられる「小さな習慣」に分解してください。',
+          '',
+          '【選んだ条件】',
+          '・目標の分野：' + state.q1,
+          '・目標の大きさ：' + state.q2,
+          '・使える時間：' + state.q3,
+          '・続かない理由・心配：' + concerns,
+          '',
+          '【出力してほしい内容】',
+          '上記の条件をもとに、具体的な目標例を1つ設定し、以下の構成で提案してください。',
+          '1. 今日できる5分の行動',
+          '2. 1週間のステップ',
+          '3. 1か月のステップ',
+          '4. 3か月のステップ',
+          '5. 続ける仕組み（無理のない記録方法／つまずいたときの戻り方）',
+          '',
+          '※「必ず達成できる」「誰でも絶対に続く」といった根拠のない断定は避け、個人の状況やペースに合わせて調整しやすい現実的な表現にしてください。',
+          '',
+          '上記の内容を1枚の画像レポートとして描いてください（縦長4:5、文字は大きく読みやすく、誤字なし）'
+        ].join('\n');
+        outputEl.value = prompt;
+      }
+      function showCopiedState() {
+        copyBtn.textContent = 'コピーしました';
+        copyBtn.classList.add('copied');
+        if (copyTimer) { clearTimeout(copyTimer); }
+        copyTimer = setTimeout(function () { copyBtn.textContent = 'プロンプトをコピー'; copyBtn.classList.remove('copied'); }, 2000);
+      }
+      copyBtn.addEventListener('click', function () {
+        var text = outputEl.value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(showCopiedState).catch(fallbackCopy);
+        } else { fallbackCopy(); }
+      });
+      function fallbackCopy() {
+        outputEl.focus(); outputEl.select();
+        try { document.execCommand('copy'); showCopiedState(); } catch (e) { copyBtn.textContent = '手動でコピーしてください'; }
+      }
+      renderSingle('q1-options', 'q1');
+      renderSingle('q2-options', 'q2');
+      renderSingle('q3-options', 'q3');
+      renderMulti('q4-options', 'q4', '特になし');
+      updatePrompt();
+    })();
+  </script>
+</body>
+</html>

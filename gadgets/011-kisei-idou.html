@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年末年始の帰省・移動の段取り相談｜プロンプト作成ツール</title>
+<meta name="description" content="移動手段と同行者を選ぶだけ。帰省・移動の段取り相談プロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="年末年始の帰省・移動の段取り相談">
+<meta property="og:description" content="移動手段と同行者を選ぶだけ。帰省・移動の段取り相談プロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/011-kisei-idou.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/011-kisei-idou-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="年末年始の帰省・移動の段取り相談">
+<meta name="twitter:description" content="移動手段と同行者を選ぶだけ。帰省・移動の段取り相談プロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/011-kisei-idou-v4.jpg">
+<style>
+  :root{--bg:#f6f4f0;--card:#ffffff;--text:#2c2825;--muted:#6e655f;--accent:#b84a39;--accent-soft:#fdf0ee;--border:#e3dcd5;--success:#2f7d4c;--radius:12px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:16px}
+  .container{max-width:680px;margin:0 auto;padding-bottom:40px}
+  header{text-align:center;padding:20px 8px 24px}
+  header h1{font-size:1.35rem;margin-bottom:6px}
+  header p{font-size:.9rem;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  .question-title{font-size:1rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  .q-badge{background:var(--accent);color:#fff;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px}
+  .q-note{font-size:.78rem;font-weight:400;color:var(--muted)}
+  .options-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .opt-btn{appearance:none;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:12px 10px;font-size:.92rem;font-weight:500;color:var(--text);cursor:pointer;text-align:center;font-family:inherit;min-height:44px}
+  .opt-btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+  .output-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px}
+  .output-header h2{font-size:1.05rem}
+  .copy-btn{appearance:none;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;min-height:44px}
+  .copy-btn.copied{background:var(--success)}
+  .prompt-box{width:100%;min-height:290px;padding:14px;border:1.5px solid var(--border);border-radius:10px;background:#faf9f7;color:var(--text);font-size:.9rem;line-height:1.65;resize:vertical;font-family:inherit}
+  .status-msg{font-size:.82rem;color:var(--success);margin-top:8px;min-height:1.2em;text-align:right}
+  @media (max-width:480px){body{padding:12px}header h1{font-size:1.2rem}.options-grid{grid-template-columns:1fr}.card{padding:14px}.output-header{flex-direction:column;align-items:stretch}.copy-btn{width:100%;padding:11px}}
+</style>
+</head>
+<body>
+  <div class="container">
+    <header><h1>年末年始の帰省・移動の段取り相談</h1><p>条件を選ぶだけで、AIに送る相談プロンプトが完成します</p></header>
+    <main>
+      <section class="card"><div class="question-title"><span class="q-badge">Q1</span> 移動手段</div><div class="options-grid" id="q1-options"></div></section>
+      <section class="card"><div class="question-title"><span class="q-badge">Q2</span> 距離・時間</div><div class="options-grid" id="q2-options"></div></section>
+      <section class="card"><div class="question-title"><span class="q-badge">Q3</span> 同行者</div><div class="options-grid" id="q3-options"></div></section>
+      <section class="card"><div class="question-title"><span class="q-badge">Q4</span> 心配ごと <span class="q-note">（複数選択可・「特になし」は他と排他）</span></div><div class="options-grid" id="q4-options"></div></section>
+      <section class="card">
+        <div class="output-header"><h2>完成プロンプト</h2><button type="button" class="copy-btn" id="copy-btn">プロンプトをコピー</button></div>
+        <textarea id="prompt-output" class="prompt-box" readonly aria-label="生成されたプロンプト"></textarea>
+        <div class="status-msg" id="status-msg" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+<script>
+  (function () {
+    var CONFIG = {
+      q1: ["新幹線・特急", "飛行機", "車", "バス・フェリー"],
+      q2: ["片道1〜2時間", "片道3〜5時間", "片道6時間以上"],
+      q3: ["1人", "夫婦・パートナー", "子ども連れ", "高齢の家族と一緒"],
+      q4: ["混雑・渋滞", "雪・天候", "荷物が多い", "特になし"]
+    };
+    var state = { q1: CONFIG.q1[0], q2: CONFIG.q2[1], q3: CONFIG.q3[0], q4: ["混雑・渋滞"] };
+    function renderSingleButtons(containerId, key) {
+      var container = document.getElementById(containerId);
+      container.innerHTML = "";
+      CONFIG[key].forEach(function (label) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = label;
+        btn.setAttribute("aria-pressed", state[key] === label ? "true" : "false");
+        btn.addEventListener("click", function () { state[key] = label; updateUI(); });
+        container.appendChild(btn);
+      });
+    }
+    function renderMultiButtons(containerId, key) {
+      var container = document.getElementById(containerId);
+      container.innerHTML = "";
+      CONFIG[key].forEach(function (label) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = label;
+        var isSelected = state[key].indexOf(label) !== -1;
+        btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+        btn.addEventListener("click", function () { toggleQ4(label); updateUI(); });
+        container.appendChild(btn);
+      });
+    }
+    function toggleQ4(label) {
+      if (label === "特になし") { state.q4 = ["特になし"]; return; }
+      var next = state.q4.filter(function (item) { return item !== "特になし"; });
+      var idx = next.indexOf(label);
+      if (idx === -1) { next.push(label); } else { next.splice(idx, 1); }
+      state.q4 = next.length > 0 ? next : ["特になし"];
+    }
+    function buildPrompt() {
+      var concernsText = state.q4.join("・");
+      return [
+        "年末年始の帰省・移動の段取りについて、以下の条件をもとに分かりやすく整理して提案してください。",
+        "",
+        "【条件】",
+        "・移動手段：" + state.q1,
+        "・距離・時間：" + state.q2,
+        "・同行者：" + state.q3,
+        "・心配ごと：" + concernsText,
+        "",
+        "【必ず含めてほしい内容】",
+        "1. 出発前日・当日・到着後の段取り（無理のないタイムラインと確認ポイント）",
+        "2. 混雑を避ける時間帯の考え方",
+        "3. 持っていくものと現地調達の切り分け",
+        "4. 遅延・欠航時の代替案の考え方",
+        "",
+        "※具体的な運行情報やダイヤ、運賃、規制内容などは断定せず、必ず各社・各機関の公式情報での確認を促す一文を入れてください。",
+        "",
+        "上記の内容を1枚の画像レポートとして描いてください（縦長4:5、文字は大きく読みやすく、誤字なし）"
+      ].join("\n");
+    }
+    function updateUI() {
+      renderSingleButtons("q1-options", "q1");
+      renderSingleButtons("q2-options", "q2");
+      renderSingleButtons("q3-options", "q3");
+      renderMultiButtons("q4-options", "q4");
+      document.getElementById("prompt-output").value = buildPrompt();
+    }
+    var copyBtn = document.getElementById("copy-btn");
+    var statusMsg = document.getElementById("status-msg");
+    var outputEl = document.getElementById("prompt-output");
+    copyBtn.addEventListener("click", function () {
+      var text = outputEl.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showCopied).catch(function () { fallbackCopy(); });
+      } else { fallbackCopy(); }
+    });
+    function fallbackCopy() {
+      outputEl.select();
+      outputEl.setSelectionRange(0, 99999);
+      try { document.execCommand("copy"); showCopied(); } catch (e) { statusMsg.textContent = "コピーに失敗しました。テキスト欄から手動でコピーしてください。"; }
+    }
+    var timerId = null;
+    function showCopied() {
+      copyBtn.classList.add("copied");
+      copyBtn.textContent = "コピーしました";
+      statusMsg.textContent = "クリップボードにコピーしました。";
+      if (timerId) clearTimeout(timerId);
+      timerId = setTimeout(function () {
+        copyBtn.classList.remove("copied");
+        copyBtn.textContent = "プロンプトをコピー";
+        statusMsg.textContent = "";
+      }, 2200);
+    }
+    updateUI();
+  })();
+</script>
+</body>
+</html>

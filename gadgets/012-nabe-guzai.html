@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鍋の具材組み合わせ相談 プロンプト生成ツール</title>
+<meta name="description" content="方向性と主役を選ぶだけ。鍋の具材組み合わせ相談プロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="鍋の具材組み合わせ相談">
+<meta property="og:description" content="方向性と主役を選ぶだけ。鍋の具材組み合わせ相談プロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/012-nabe-guzai.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/012-nabe-guzai-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="鍋の具材組み合わせ相談">
+<meta name="twitter:description" content="方向性と主役を選ぶだけ。鍋の具材組み合わせ相談プロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/012-nabe-guzai-v4.jpg">
+<style>
+  :root{--bg:#faf7f2;--card:#ffffff;--text:#2c2420;--sub:#6b5e56;--border:#e5dcd3;--accent:#c8553d;--accent-dark:#a6412c;--accent-soft:#fdf0ed;--copied:#2a7b58}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;padding:16px;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  .container{max-width:640px;margin:0 auto 40px}
+  header{text-align:center;padding:12px 0 20px}
+  header h1{margin:0 0 6px;font-size:1.35rem}
+  header p{margin:0;font-size:.88rem;color:var(--sub)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+  .q-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .q-title{font-size:1rem;font-weight:700;margin:0}
+  .q-badge{font-size:.72rem;color:var(--sub);background:var(--bg);padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .options{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .opt-btn{appearance:none;border:1.5px solid var(--border);background:#fff;color:var(--text);border-radius:10px;padding:12px 10px;font-size:.92rem;font-weight:600;font-family:inherit;cursor:pointer;text-align:center;line-height:1.3;min-height:44px}
+  .opt-btn.selected{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-dark)}
+  .opt-btn.wide{grid-column:span 2}
+  .output-card{background:var(--card);border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-top:18px}
+  .output-label{font-size:.95rem;font-weight:700;margin:0 0 10px;display:flex;justify-content:space-between}
+  .output-hint{font-size:.75rem;font-weight:400;color:var(--sub)}
+  textarea{width:100%;min-height:290px;padding:12px;border:1px solid var(--border);border-radius:10px;background:#fcfaf7;color:var(--text);font-family:inherit;font-size:.9rem;line-height:1.6;resize:vertical}
+  .copy-btn{width:100%;margin-top:12px;padding:14px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;min-height:48px}
+  .copy-btn.copied{background:var(--copied)}
+  .note{margin-top:8px;font-size:.78rem;color:var(--sub);text-align:center}
+  @media (min-width:520px){.options.cols-3{grid-template-columns:repeat(3,1fr)}.opt-btn.wide{grid-column:span 1}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header><h1>鍋の具材組み合わせ相談</h1><p>条件を選ぶだけで、AIにそのまま貼れる相談プロンプトが完成します。</p></header>
+  <section class="card"><div class="q-header"><h2 class="q-title">Q1. 鍋の方向性</h2><span class="q-badge">1つ選択</span></div><div class="options" id="q1-options"></div></section>
+  <section class="card"><div class="q-header"><h2 class="q-title">Q2. 主役</h2><span class="q-badge">複数選択可</span></div><div class="options cols-3" id="q2-options"></div></section>
+  <section class="card"><div class="q-header"><h2 class="q-title">Q3. 食べる人数</h2><span class="q-badge">1つ選択</span></div><div class="options" id="q3-options"></div></section>
+  <section class="card"><div class="q-header"><h2 class="q-title">Q4. 締めの希望</h2><span class="q-badge">1つ選択</span></div><div class="options" id="q4-options"></div></section>
+  <section class="output-card">
+    <div class="output-label"><span>完成プロンプト</span><span class="output-hint">選択に合わせて自動更新</span></div>
+    <textarea id="prompt-output" readonly aria-label="生成されたプロンプト"></textarea>
+    <button type="button" class="copy-btn" id="copy-btn">プロンプトをコピー</button>
+    <p class="note" id="copy-note">コピーしたら、お使いのAIチャットにそのまま貼り付けてください。</p>
+  </section>
+</div>
+<script>
+(function () {
+  var Q1_ITEMS = ['あっさり和風', 'こってり濃厚', '辛い・スパイシー', '洋風・変わり種'];
+  var Q2_ITEMS = ['豚肉', '鶏肉', '魚介', '野菜中心', '特になし'];
+  var Q3_ITEMS = ['1人', '2人', '3〜4人', '5人以上'];
+  var Q4_ITEMS = ['雑炊', 'うどん・麺', 'リゾット・チーズ系', '締めなし'];
+  var EXCLUSIVE_Q2 = '特になし';
+  var state = { q1: 'あっさり和風', q2: ['豚肉'], q3: '2人', q4: '雑炊' };
+  var q1Container = document.getElementById('q1-options');
+  var q2Container = document.getElementById('q2-options');
+  var q3Container = document.getElementById('q3-options');
+  var q4Container = document.getElementById('q4-options');
+  var outputEl = document.getElementById('prompt-output');
+  var copyBtn = document.getElementById('copy-btn');
+  var copyNote = document.getElementById('copy-note');
+  var copyTimer = null;
+  function renderSingle(container, items, stateKey) {
+    container.innerHTML = '';
+    items.forEach(function (label) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn' + (state[stateKey] === label ? ' selected' : '');
+      btn.textContent = label;
+      btn.setAttribute('aria-pressed', state[stateKey] === label ? 'true' : 'false');
+      btn.addEventListener('click', function () { state[stateKey] = label; renderSingle(container, items, stateKey); updatePrompt(); });
+      container.appendChild(btn);
+    });
+  }
+  function renderMultiQ2() {
+    q2Container.innerHTML = '';
+    Q2_ITEMS.forEach(function (label) {
+      var isSelected = state.q2.indexOf(label) !== -1;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn' + (isSelected ? ' selected' : '') + (label === EXCLUSIVE_Q2 ? ' wide' : '');
+      btn.textContent = label;
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      btn.addEventListener('click', function () { toggleQ2(label); renderMultiQ2(); updatePrompt(); });
+      q2Container.appendChild(btn);
+    });
+  }
+  function toggleQ2(label) {
+    if (label === EXCLUSIVE_Q2) { state.q2 = [EXCLUSIVE_Q2]; return; }
+    var next = state.q2.filter(function (item) { return item !== EXCLUSIVE_Q2; });
+    var idx = next.indexOf(label);
+    if (idx !== -1) { next.splice(idx, 1); } else { next.push(label); }
+    state.q2 = next.length === 0 ? [EXCLUSIVE_Q2] : next;
+  }
+  function buildPrompt() {
+    var mainText = state.q2.join('・');
+    var shimeLine = state.q4 === '締めなし'
+      ? '4. 締めの希望に合わせた食べ終わりまでの流れ（締めなしの前提で、スープを最後まで楽しむ工夫や翌日に活かすアレンジなどがあれば軽く触れる）'
+      : '4. 締め（「' + state.q4 + '」）までの流れ（残ったスープの調整、入れるタイミング、おすすめのちょい足し）';
+    var lines = [
+      '以下の条件で、鍋の具材組み合わせを提案してください。',
+      '',
+      '【条件】',
+      '・鍋の方向性：' + state.q1,
+      '・主役：' + mainText,
+      '・食べる人数：' + state.q3,
+      '・締めの希望：' + state.q4,
+      '',
+      '【提案してほしい内容】',
+      '1. 具材の組み合わせを3案（性格を分けること。例：①王道・定番、②少し冒険・意外な組み合わせ、③野菜多めで満足感重視）',
+      '   - 各案に、味の方向性に合うベース（だし・スープのイメージ）と、それぞれの具材を選んだ理由を簡潔に添えてください。',
+      '2. ' + state.q3 + 'に合わせた目安量（肉・魚介・野菜・豆腐など、買い物のときにそのまま使える分量感）',
+      '3. 入れる順番と火の通し方のコツ（煮崩れやパサつきを防ぐポイント、アク取りや火加減など）',
+      shimeLine,
+      '',
+      '専門用語は避け、普段のスーパーで手に入りやすい食材を中心に、読みやすく整理して回答してください。',
+      '',
+      '上記の内容を1枚の画像レポートとして描いてください（縦長4:5、文字は大きく読みやすく、誤字なし）'
+    ];
+    return lines.join('\n');
+  }
+  function updatePrompt() { outputEl.value = buildPrompt(); }
+  function showCopied() {
+    if (copyTimer) clearTimeout(copyTimer);
+    copyBtn.textContent = 'コピーしました';
+    copyBtn.classList.add('copied');
+    copyNote.textContent = 'お使いのAIチャットに貼り付けて送信してください。';
+    copyTimer = setTimeout(function () {
+      copyBtn.textContent = 'プロンプトをコピー';
+      copyBtn.classList.remove('copied');
+      copyNote.textContent = 'コピーしたら、お使いのAIチャットにそのまま貼り付けてください。';
+    }, 2000);
+  }
+  function fallbackCopy(text) {
+    outputEl.focus(); outputEl.select(); outputEl.setSelectionRange(0, text.length);
+    try { document.execCommand('copy'); showCopied(); } catch (e) { copyNote.textContent = '自動コピーに失敗しました。枠内のテキストを長押し・選択してコピーしてください。'; }
+  }
+  copyBtn.addEventListener('click', function () {
+    var text = outputEl.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showCopied).catch(function () { fallbackCopy(text); });
+    } else { fallbackCopy(text); }
+  });
+  renderSingle(q1Container, Q1_ITEMS, 'q1');
+  renderMultiQ2();
+  renderSingle(q3Container, Q3_ITEMS, 'q3');
+  renderSingle(q4Container, Q4_ITEMS, 'q4');
+  updatePrompt();
+})();
+</script>
+</body>
+</html>
