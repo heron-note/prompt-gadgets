@@ -8,11 +8,11 @@
 <meta property="og:title" content="塗り絵づくり">
 <meta property="og:description" content="テーマと難しさを選ぶだけ。キャラクター画像を使った塗り絵の下絵プロンプトが組み上がります。">
 <meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/015-nurie.html">
-<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/015-nurie-v4.jpg">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/015-nurie-v5.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="塗り絵づくり">
 <meta name="twitter:description" content="テーマと難しさを選ぶだけ。キャラクター画像を使った塗り絵の下絵プロンプトが組み上がります。">
-<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/015-nurie-v4.jpg">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/015-nurie-v5.jpg">
 <style>
 :root{
   --bg-page:#faf6f0; --bg-card:#ffffff; --bg-subtle:#f3ede4; --bg-output:#fcfaf7;
@@ -156,14 +156,27 @@ footer{text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:8p
   "use strict";
   var DATA={
     theme:[
-      {id:"factory",icon:"⚙️",label:"工場の機械と歯車",sub:"歯車・パイプ・計器・コンベアなど",
-       promptText:"舞台は「工場の機械と歯車」の世界です。背景や周りには、大小さまざまな歯車、つながったパイプ、ベルトコンベア、アナログの計器やメーター、レバー、リベット付きのパネル、ふっくらした蒸気などを楽しく配置してください。"},
+      {id:"town",icon:"🏠",label:"街並みとお店",sub:"家・お店・街灯・乗り物など",
+       promptText:"舞台は「街並みとお店」の世界です。背景や周りには、かわいい家並み、小さなお店、街灯、バスや自転車、木や植木鉢などを楽しく配置してください。"},
       {id:"flower",icon:"🌷",label:"季節のお花畑",sub:"花々・ちょうちょ・小道・雲など",
        promptText:"舞台は「季節のお花畑」です。背景や周りには、季節感のあるさまざまな花々、葉っぱやつぼみ、ちょうちょ、草むら、小さな小道、ふんわりした雲や太陽などを、明るく華やかに配置してください。"},
       {id:"sweets",icon:"🍰",label:"お菓子の国",sub:"ケーキ・キャンディ・クッキーの家など",
        promptText:"舞台は「お菓子の国」です。背景や周りには、大きなケーキやカップケーキ、渦巻きキャンディ、クッキーやビスケットの家、ドーナツ、チョコレートの川やマカロンの木などを、夢いっぱいに配置してください。"},
       {id:"sea",icon:"🐠",label:"海の中",sub:"サンゴ・海藻・泡・貝殻など",
        promptText:"舞台は「海の中」です。背景や周りには、サンゴや海藻、丸い泡、貝殻やヒトデ、波の模様、小さな魚の群れやクラゲなどを、ゆったりと楽しく配置してください。"}
+,
+      {id:"forest",icon:"🌲",label:"森の動物たち",sub:"木々・きのこ・小動物など",
+       promptText:"舞台は「森の動物たち」の世界です。背景や周りには、大きな木々、きのこやどんぐり、リスやフクロウなどの小動物、小川や切り株などを楽しく配置してください。"},
+      {id:"sky",icon:"☁️",label:"空と雲",sub:"雲・虹・気球・鳥など",
+       promptText:"舞台は「空と雲」の世界です。背景や周りには、ふわふわの雲、虹、気球や飛行機、鳥の群れ、太陽や星などを楽しく配置してください。"},
+      {id:"festival",icon:"🏮",label:"お祭り",sub:"提灯・屋台・花火など",
+       promptText:"舞台は「お祭り」の世界です。背景や周りには、提灯の列、屋台、綿あめやたこ焼き、花火やうちわなどを楽しく配置してください。"},
+      {id:"vehicle",icon:"🚗",label:"乗り物いっぱい",sub:"車・電車・船・飛行機など",
+       promptText:"舞台は「乗り物いっぱい」の世界です。背景や周りには、車やバス、電車、船、飛行機、自転車などを楽しく配置してください。"},
+      {id:"room",icon:"🛋️",label:"お部屋の中",sub:"家具・本棚・窓・観葉植物など",
+       promptText:"舞台は「お部屋の中」です。背景や周りには、ソファやテーブル、本棚、窓とカーテン、観葉植物、ランプなどを楽しく配置してください。"},
+      {id:"factory",icon:"⚙️",label:"工場の機械と歯車",sub:"歯車・パイプ・計器など",
+       promptText:"舞台は「工場の機械と歯車」の世界です。背景や周りには、大小さまざまな歯車、つながったパイプ、アナログの計器やメーター、レバーなどを楽しく配置してください。"}
     ],
     difficulty:[
       {id:"easy",icon:"🧸",label:"小さな子向け・大きな面",sub:"シンプルで余白が広く塗りやすい",
@@ -180,6 +193,12 @@ footer{text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:8p
        promptText:"主人公の周りに、羽のある小さくて可憐な妖精を一緒に描いてください。妖精らしいふんわりした衣装や星のステッキなど、魔法のような小物を添えてください。"},
       {id:"animals",icon:"🐰",label:"動物たち",sub:"うさぎや小鳥などの動物",
        promptText:"主人公の周りに、うさぎや小鳥、子猫などの可愛い動物たちを一緒に描いてください。主人公と仲良く遊んでいるような、ほのぼのした様子にしてください。"},
+      {id:"flowers",icon:"🌸",label:"花や植物",sub:"花々や葉っぱ",
+       promptText:"主人公の周りに、さまざまな花や植物を一緒に描いてください。"},
+      {id:"stars",icon:"⭐",label:"星や月",sub:"星・月・流れ星",
+       promptText:"主人公の周りに、星や月、流れ星を一緒に描いてください。"},
+      {id:"food",icon:"🍰",label:"食べ物",sub:"スイーツや果物",
+       promptText:"主人公の周りに、おいしそうなスイーツや果物を一緒に描いてください。"},
       {id:"none",icon:"🚫",label:"特になし",sub:"主人公と背景だけに集中",
        promptText:"一緒に描くサブキャラクターは入れず、主人公と背景のモチーフに集中した見やすい構図にしてください。"}
     ],
@@ -192,7 +211,7 @@ footer{text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:8p
        promptText:"線の太さは「細い線」にしてください。繊細でシャープな細い線で描き、細部まで上品に表現できる軽やかな線画にしてください。ただし線が途切れたり薄くなったりしないようにしてください。"}
     ]
   };
-  var DEFAULT_STATE={theme:"factory",difficulty:"normal",companions:["none"],lineWeight:"normal"};
+  var DEFAULT_STATE={theme:"town",difficulty:"normal",companions:["none"],lineWeight:"normal"};
   var state=cloneState(DEFAULT_STATE);
   function cloneState(s){return{theme:s.theme,difficulty:s.difficulty,companions:s.companions.slice(),lineWeight:s.lineWeight};}
   function findOption(group,id){
