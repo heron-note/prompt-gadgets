@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>部屋の模様替え・収納の相談 プロンプトジェネレーター</title>
+<meta name="description" content="場所と困りごとを選ぶだけ。模様替え・収納相談のプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="部屋の模様替え・収納の相談">
+<meta property="og:description" content="場所と困りごとを選ぶだけ。模様替え・収納相談のプロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/009-heya-moyougae.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/009-heya-moyougae-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="部屋の模様替え・収納の相談">
+<meta name="twitter:description" content="場所と困りごとを選ぶだけ。模様替え・収納相談のプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/009-heya-moyougae-v4.jpg">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--text:#1f2937;--muted:#6b7280;--border:#d1d5db;--primary:#2563eb;--primary-dark:#1d4ed8;--primary-soft:#eff6ff;--success:#059669}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  .container{max-width:680px;margin:0 auto;padding:16px 14px 40px}
+  header{text-align:center;margin-bottom:16px}
+  h1{font-size:1.25rem;margin:0 0 6px;line-height:1.35}
+  .subtitle{margin:0;font-size:.875rem;color:var(--muted)}
+  .card{background:var(--card);border:1px solid #e5e7eb;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .q-title{font-size:.95rem;font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .badge{font-size:.72rem;font-weight:600;color:var(--muted);background:#f3f4f6;padding:2px 8px;border-radius:999px}
+  .options{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  @media (max-width:380px){.options{grid-template-columns:1fr}}
+  button.opt{appearance:none;border:1.5px solid var(--border);background:#fff;color:var(--text);border-radius:10px;padding:11px 12px;font-size:.9rem;font-weight:500;cursor:pointer;text-align:center;min-height:44px}
+  button.opt:hover{border-color:#93c5fd}
+  button.opt.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-dark);font-weight:700}
+  .output-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .output-label{font-size:.95rem;font-weight:700;margin:0}
+  .reset-btn{appearance:none;border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:8px;padding:6px 10px;font-size:.8rem;cursor:pointer}
+  textarea{width:100%;min-height:290px;padding:12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:.88rem;line-height:1.6;color:var(--text);background:#fafafa;resize:vertical}
+  .copy-btn{width:100%;margin-top:10px;appearance:none;border:none;border-radius:12px;background:var(--primary);color:#fff;font-size:1rem;font-weight:700;padding:14px;cursor:pointer;min-height:48px}
+  .copy-btn.copied{background:var(--success)}
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>部屋の模様替え・収納の相談<br>プロンプトジェネレーター</h1>
+      <p class="subtitle">選ぶだけでAIチャットに貼れる相談文が完成します</p>
+    </header>
+    <section class="card"><h2 class="q-title">Q1 場所 <span class="badge">1つ選択</span></h2>
+      <div class="options" data-group="place" data-multi="false">
+        <button type="button" class="opt active" data-value="リビング">リビング</button>
+        <button type="button" class="opt" data-value="寝室">寝室</button>
+        <button type="button" class="opt" data-value="仕事部屋・書斎">仕事部屋・書斎</button>
+        <button type="button" class="opt" data-value="キッチン">キッチン</button>
+      </div></section>
+    <section class="card"><h2 class="q-title">Q2 困りごと <span class="badge">複数選択可</span></h2>
+      <div class="options" data-group="issues" data-multi="true">
+        <button type="button" class="opt active" data-value="物が多い">物が多い</button>
+        <button type="button" class="opt" data-value="収納が足りない">収納が足りない</button>
+        <button type="button" class="opt" data-value="動線が悪い">動線が悪い</button>
+        <button type="button" class="opt" data-value="見た目を整えたい">見た目を整えたい</button>
+        <button type="button" class="opt" data-value="特になし">特になし</button>
+      </div></section>
+    <section class="card"><h2 class="q-title">Q3 予算 <span class="badge">1つ選択</span></h2>
+      <div class="options" data-group="budget" data-multi="false">
+        <button type="button" class="opt active" data-value="0円で工夫">0円で工夫</button>
+        <button type="button" class="opt" data-value="5千円以内">5千円以内</button>
+        <button type="button" class="opt" data-value="1〜3万円">1〜3万円</button>
+        <button type="button" class="opt" data-value="しっかり投資">しっかり投資</button>
+      </div></section>
+    <section class="card"><h2 class="q-title">Q4 かけられる時間 <span class="badge">1つ選択</span></h2>
+      <div class="options" data-group="time" data-multi="false">
+        <button type="button" class="opt active" data-value="今日1時間">今日1時間</button>
+        <button type="button" class="opt" data-value="週末半日">週末半日</button>
+        <button type="button" class="opt" data-value="少しずつ数週間">少しずつ数週間</button>
+      </div></section>
+    <section class="card">
+      <div class="output-header"><p class="output-label">完成プロンプト</p><button type="button" class="reset-btn" id="resetBtn">初期選択に戻す</button></div>
+      <textarea id="output" readonly aria-label="生成されたプロンプト"></textarea>
+      <button type="button" class="copy-btn" id="copyBtn">プロンプトをコピー</button>
+    </section>
+  </div>
+  <script>
+    (function () {
+      var state = { place: "リビング", issues: ["物が多い"], budget: "0円で工夫", time: "今日1時間" };
+      var placeNotes = {
+        "リビング": "家族や自分がくつろぐ空間として、床やテーブルに物が溜まらない状態を目指したいです。",
+        "寝室": "リラックスして眠れるよう、視界に入る情報量と動線をすっきりさせたいです。",
+        "仕事部屋・書斎": "集中しやすく、必要な書類や機材をすぐ取り出して戻せる環境を目指したいです。",
+        "キッチン": "調理から片付けまでの動線を短くし、清潔感と使いやすさを両立させたいです。"
+      };
+      var budgetNotes = {
+        "0円で工夫": "新規購入なし（家にある箱・袋・紙袋・レイアウト変更・使い方の見直しなど）",
+        "5千円以内": "5千円以内（100円ショップや低価格帯のアイテムを厳選して活用）",
+        "1〜3万円": "1〜3万円（定番の収納ケースやワゴン・ラックなどを効果的に導入）",
+        "しっかり投資": "しっかり投資（長く使える家具や造り付けに近い収納システムも含めて検討）"
+      };
+      var timeNotes = {
+        "今日1時間": "今日1時間以内で確実に達成感が出る範囲に絞って",
+        "週末半日": "週末の半日（3〜4時間程度）で一区切りつく計画で",
+        "少しずつ数週間": "1日10〜15分ずつ、数週間かけて無理なく習慣化できる計画で"
+      };
+      var outputEl = document.getElementById("output");
+      var copyBtn = document.getElementById("copyBtn");
+      var resetBtn = document.getElementById("resetBtn");
+      var copyTimer = null;
+      function syncButtons() {
+        var groups = document.querySelectorAll(".options");
+        for (var i = 0; i < groups.length; i++) {
+          var group = groups[i]; var key = group.getAttribute("data-group");
+          var multi = group.getAttribute("data-multi") === "true";
+          var buttons = group.querySelectorAll("button.opt");
+          for (var j = 0; j < buttons.length; j++) {
+            var btn = buttons[j]; var val = btn.getAttribute("data-value");
+            var isActive = multi ? state[key].indexOf(val) !== -1 : state[key] === val;
+            btn.classList.toggle("active", isActive);
+            btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+          }
+        }
+      }
+      function buildPrompt() {
+        var issueText = state.issues.length > 0 ? state.issues.join("・") : "特になし";
+        var issueLine = issueText === "特になし" ? "特になし（全体的な快適さと維持のしやすさを高めたいです）" : issueText;
+        var lines = [
+          "あなたは整理収納と模様替えのプロです。以下の条件をもとに、実践的でわかりやすい改善プランを提案してください。",
+          "",
+          "【相談内容】",
+          "・対象の場所：" + state.place + "（" + placeNotes[state.place] + "）",
+          "・困りごと：" + issueLine,
+          "・予算：" + budgetNotes[state.budget],
+          "・かけられる時間：" + state.time + "（" + timeNotes[state.time] + "進めてください）",
+          "",
+          "【必須の構成】",
+          "1. 次の順番で進める具体的な段取りを示してください。",
+          "   ① 捨てる（手放す基準と判断に迷ったときのルール）",
+          "   ② 分ける（使用頻度・用途・人別などの分類基準）",
+          "   ③ 置く場所を決める（定位置の決め方と戻しやすい配置・動線のコツ）",
+          "2. 予算（" + state.budget + "）内で取り入れやすい、おすすめの収納用品カテゴリを提案してください（0円の場合は代用アイデアや配置の工夫を中心に）。",
+          "3. " + state.time + "で終わる具体的なアクションリスト（目安の時間配分つき）を添えてください。",
+          "",
+          "上記の内容を1枚の画像レポートとして描いてください（縦長4:5、文字は大きく読みやすく、誤字なし）"
+        ];
+        outputEl.value = lines.join("\n");
+      }
+      function handleOptionClick(e) {
+        var btn = e.target.closest("button.opt"); if (!btn) return;
+        var group = btn.closest(".options"); var key = group.getAttribute("data-group");
+        var multi = group.getAttribute("data-multi") === "true"; var val = btn.getAttribute("data-value");
+        if (!multi) { state[key] = val; } else {
+          if (val === "特になし") { state.issues = ["特になし"]; } else {
+            var filtered = state.issues.filter(function (item) { return item !== "特になし"; });
+            var idx = filtered.indexOf(val);
+            if (idx === -1) { filtered.push(val); } else { filtered.splice(idx, 1); }
+            state.issues = filtered.length > 0 ? filtered : ["特になし"];
+          }
+        }
+        syncButtons(); buildPrompt();
+      }
+      function fallbackCopy(text) { outputEl.focus(); outputEl.select(); try { return document.execCommand("copy"); } catch (err) { return false; } }
+      function copyPrompt() {
+        var text = outputEl.value;
+        var done = function () {
+          copyBtn.textContent = "コピーしました"; copyBtn.classList.add("copied");
+          if (copyTimer) clearTimeout(copyTimer);
+          copyTimer = setTimeout(function () { copyBtn.textContent = "プロンプトをコピー"; copyBtn.classList.remove("copied"); }, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () { if (fallbackCopy(text)) done(); });
+        } else if (fallbackCopy(text)) { done(); }
+      }
+      document.querySelector(".container").addEventListener("click", handleOptionClick);
+      copyBtn.addEventListener("click", copyPrompt);
+      resetBtn.addEventListener("click", function () {
+        state.place = "リビング"; state.issues = ["物が多い"]; state.budget = "0円で工夫"; state.time = "今日1時間";
+        syncButtons(); buildPrompt();
+      });
+      syncButtons(); buildPrompt();
+    })();
+  </script>
+</body>
+</html>

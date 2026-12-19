@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>おせち・正月料理の段取り逆算 プロンプトメーカー</title>
+<meta name="description" content="人数と作りたいものを選ぶだけ。おせちの逆算段取りプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="おせち・正月料理の段取り逆算">
+<meta property="og:description" content="人数と作りたいものを選ぶだけ。おせちの逆算段取りプロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/007-osechi-dandori.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/007-osechi-dandori-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="おせち・正月料理の段取り逆算">
+<meta name="twitter:description" content="人数と作りたいものを選ぶだけ。おせちの逆算段取りプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/007-osechi-dandori-v4.jpg">
+<style>
+  :root {
+    --bg: #faf6f0;
+    --card: #ffffff;
+    --text: #2c2420;
+    --muted: #6e5f56;
+    --accent: #b83b2c;
+    --accent-dark: #962d20;
+    --gold: #c99a3c;
+    --border: #e5d8c8;
+    --btn-bg: #f5eee6;
+    --btn-active: #b83b2c;
+    --btn-active-text: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding-bottom: 32px;
+  }
+
+  header {
+    text-align: center;
+    padding: 12px 0 18px;
+  }
+
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 1.35rem;
+    color: var(--accent);
+    letter-spacing: 0.03em;
+  }
+
+  header p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(44, 36, 32, 0.04);
+  }
+
+  .q-title {
+    font-weight: 700;
+    font-size: 0.98rem;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  .sub {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .opt-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--btn-bg);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+
+  .opt-btn:hover {
+    border-color: var(--gold);
+  }
+
+  .opt-btn.active {
+    background: var(--btn-active);
+    color: var(--btn-active-text);
+    border-color: var(--btn-active);
+    font-weight: 600;
+  }
+
+  .output-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .output-header h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .copy-btn {
+    appearance: none;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.92rem;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.05s ease;
+    font-family: inherit;
+  }
+
+  .copy-btn:hover {
+    background: var(--accent-dark);
+  }
+
+  .copy-btn:active {
+    transform: scale(0.98);
+  }
+
+  .copy-btn.copied {
+    background: #2f7d4d;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 290px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    font-family: inherit;
+    color: var(--text);
+    background: #fffdf9;
+    resize: vertical;
+  }
+
+  .hint {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>おせち・正月料理の段取り逆算</h1>
+    <p>ボタンを選ぶだけで、AIにそのまま貼れる段取り相談プロンプトが完成します。</p>
+  </header>
+
+  <section class="card">
+    <p class="q-title"><span class="badge">Q1</span>食べる人数 <span class="sub">（1つ選択）</span></p>
+    <div class="options" data-group="q1" data-multi="false">
+      <button type="button" class="opt-btn" data-value="1〜2人">1〜2人</button>
+      <button type="button" class="opt-btn active" data-value="3〜4人">3〜4人</button>
+      <button type="button" class="opt-btn" data-value="5人以上">5人以上</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <p class="q-title"><span class="badge">Q2</span>作りたいもの <span class="sub">（複数選択可）</span></p>
+    <div class="options" data-group="q2" data-multi="true">
+      <button type="button" class="opt-btn active" data-value="煮物">煮物</button>
+      <button type="button" class="opt-btn" data-value="伊達巻・卵料理">伊達巻・卵料理</button>
+      <button type="button" class="opt-btn active" data-value="なます・酢の物">なます・酢の物</button>
+      <button type="button" class="opt-btn" data-value="肉・魚の焼き物">肉・魚の焼き物</button>
+      <button type="button" class="opt-btn" data-value="特になし" data-exclusive="true">特になし</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <p class="q-title"><span class="badge">Q3</span>買うもの <span class="sub">（複数選択可）</span></p>
+    <div class="options" data-group="q3" data-multi="true">
+      <button type="button" class="opt-btn active" data-value="かまぼこ・市販品">かまぼこ・市販品</button>
+      <button type="button" class="opt-btn active" data-value="お餅">お餅</button>
+      <button type="button" class="opt-btn" data-value="お酒・飲み物">お酒・飲み物</button>
+      <button type="button" class="opt-btn" data-value="特になし" data-exclusive="true">特になし</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <p class="q-title"><span class="badge">Q4</span>段取りの希望 <span class="sub">（1つ選択）</span></p>
+    <div class="options" data-group="q4" data-multi="false">
+      <button type="button" class="opt-btn" data-value="大晦日に集中">大晦日に集中</button>
+      <button type="button" class="opt-btn active" data-value="2日前から少しずつ">2日前から少しずつ</button>
+      <button type="button" class="opt-btn" data-value="当日は温めるだけ">当日は温めるだけ</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="output-header">
+      <h2>完成プロンプト</h2>
+      <button type="button" id="copyBtn" class="copy-btn">コピーする</button>
+    </div>
+    <textarea id="promptOutput" readonly aria-label="生成されたプロンプト"></textarea>
+    <p class="hint">そのままAIチャットに貼り付けて使ってください。</p>
+  </section>
+</div>
+
+<script>
+  (function () {
+    const groups = document.querySelectorAll('.options');
+    const output = document.getElementById('promptOutput');
+    const copyBtn = document.getElementById('copyBtn');
+
+    function getValues(groupName) {
+      const group = document.querySelector('.options[data-group="' + groupName + '"]');
+      return Array.from(group.querySelectorAll('.opt-btn.active')).map(function (btn) {
+        return btn.dataset.value;
+      });
+    }
+
+    function buildPrompt() {
+      const people = getValues('q1')[0] || '未選択';
+      const makeItems = getValues('q2');
+      const buyItems = getValues('q3');
+      const style = getValues('q4')[0] || '未選択';
+
+      const makeText = makeItems.length > 0 ? makeItems.join('、') : '特になし';
+      const buyText = buyItems.length > 0 ? buyItems.join('、') : '特になし';
+
+      const prompt = [
+        'おせち・正月料理の逆算段取りと買い物リストを提案してください。',
+        '',
+        '【条件】',
+        '・食べる人数：' + people,
+        '・作りたいもの：' + makeText,
+        '・買うもの：' + buyText,
+        '・段取りの希望：' + style,
+        '',
+        '【出力してほしい内容】',
+        '1. 12月30日・12月31日・元日（1月1日）の3日間に分けた逆算スケジュール（下ごしらえ、調理、盛り付け・仕上げの流れがわかるように）',
+        '2. 売り場別に整理した買い物リスト（人数に合わせたおおよその目安量つき）',
+        '3. 無理なく進めるためのコツ（保存や温め直しの注意点、時短のポイント）',
+        '※日付に曜日は書かないでください。',
+        '',
+        '上記の内容を1枚の画像レポートとして描いてください（縦長4:5、文字は大きく読みやすく、誤字なし）'
+      ].join('\n');
+
+      output.value = prompt;
+      resetCopyBtn();
+    }
+
+    let copyTimer = null;
+    function resetCopyBtn() {
+      if (copyTimer) {
+        clearTimeout(copyTimer);
+        copyTimer = null;
+      }
+      copyBtn.textContent = 'コピーする';
+      copyBtn.classList.remove('copied');
+    }
+
+    groups.forEach(function (group) {
+      const isMulti = group.dataset.multi === 'true';
+      const buttons = group.querySelectorAll('.opt-btn');
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!isMulti) {
+            buttons.forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+          } else {
+            const isExclusive = btn.dataset.exclusive === 'true';
+            if (isExclusive) {
+              buttons.forEach(function (b) { b.classList.remove('active'); });
+              btn.classList.add('active');
+            } else {
+              buttons.forEach(function (b) {
+                if (b.dataset.exclusive === 'true') {
+                  b.classList.remove('active');
+                }
+              });
+              btn.classList.toggle('active');
+              const anyActive = Array.from(buttons).some(function (b) {
+                return b.classList.contains('active');
+              });
+              if (!anyActive) {
+                const noneBtn = group.querySelector('[data-exclusive="true"]');
+                if (noneBtn) noneBtn.classList.add('active');
+              }
+            }
+          }
+          buildPrompt();
+        });
+      });
+    });
+
+    copyBtn.addEventListener('click', function () {
+      const text = output.value;
+      const done = function () {
+        copyBtn.textContent = 'コピーしました';
+        copyBtn.classList.add('copied');
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(resetCopyBtn, 2200);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          fallbackCopy(done);
+        });
+      } else {
+        fallbackCopy(done);
+      }
+    });
+
+    function fallbackCopy(callback) {
+      output.select();
+      output.setSelectionRange(0, output.value.length);
+      try {
+        document.execCommand('copy');
+        callback();
+      } catch (e) {
+        alert('コピーに失敗しました。テキストを長押ししてコピーしてください。');
+      }
+      window.getSelection().removeAllRanges();
+    }
+
+    buildPrompt();
+  })();
+</script>
+</body>
+</html>
