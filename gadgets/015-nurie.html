@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>塗り絵づくり プロンプトジェネレーター</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="塗り絵づくり">
+<meta property="og:description" content="テーマと難しさを選ぶだけ。キャラクター画像を使った塗り絵の下絵プロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/015-nurie.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/015-nurie-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="塗り絵づくり">
+<meta name="twitter:description" content="テーマと難しさを選ぶだけ。キャラクター画像を使った塗り絵の下絵プロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/015-nurie-v4.jpg">
+<style>
+:root{
+  --bg-page:#faf6f0; --bg-card:#ffffff; --bg-subtle:#f3ede4; --bg-output:#fcfaf7;
+  --text-main:#2f2a26; --text-muted:#6e655d; --border-color:#e4dad0;
+  --accent-teal:#2a8a85; --accent-teal-light:#e7f4f3; --accent-teal-dark:#1f6b67;
+  --accent-coral:#e06b54; --accent-coral-light:#fdf0ed; --accent-coral-dark:#c4533e;
+  --radius-lg:18px; --radius-md:12px; --radius-sm:8px;
+  --shadow-card:0 4px 16px rgba(47,42,38,0.05); --shadow-btn:0 2px 6px rgba(47,42,38,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  background-color:var(--bg-page);
+  background-image:radial-gradient(#e0d6ca 1px,transparent 1px);
+  background-size:20px 20px;
+  color:var(--text-main); line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  padding:20px 14px 48px;
+}
+.container{max-width:720px;margin:0 auto;}
+header{text-align:center;margin-bottom:24px;padding:8px 4px;}
+.badge{display:inline-flex;align-items:center;gap:6px;background-color:var(--accent-coral-light);color:var(--accent-coral-dark);font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:999px;margin-bottom:10px;letter-spacing:0.03em;}
+h1{font-size:1.55rem;font-weight:800;color:var(--text-main);letter-spacing:-0.01em;margin-bottom:6px;}
+.subtitle{font-size:0.9rem;color:var(--text-muted);}
+.card{background-color:var(--bg-card);border:1.5px solid var(--border-color);border-radius:var(--radius-lg);padding:20px 18px;margin-bottom:16px;box-shadow:var(--shadow-card);}
+.question-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.q-num{background-color:var(--accent-teal);color:#fff;font-weight:800;font-size:0.82rem;padding:3px 10px;border-radius:999px;letter-spacing:0.04em;flex-shrink:0;}
+.q-title{font-size:1.08rem;font-weight:800;color:var(--text-main);}
+.q-note{margin-left:auto;font-size:0.75rem;font-weight:600;color:var(--text-muted);background-color:var(--bg-subtle);padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.options-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.options-grid.cols-3{grid-template-columns:repeat(3,1fr);}
+@media (max-width:560px){.options-grid.cols-3{grid-template-columns:1fr;}}
+@media (max-width:480px){.options-grid{grid-template-columns:1fr;}}
+.opt-btn{
+  appearance:none;-webkit-appearance:none;width:100%;text-align:left;
+  background-color:#fff;border:2px solid var(--border-color);border-radius:var(--radius-md);
+  padding:12px 14px;cursor:pointer;font-family:inherit;color:var(--text-main);
+  display:flex;align-items:center;gap:10px;min-height:64px;
+  transition:border-color .15s ease,background-color .15s ease,transform .08s ease,box-shadow .15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.opt-btn:hover{border-color:#cfc2b2;background-color:#fffdfa;}
+.opt-btn:active{transform:scale(0.985);}
+.opt-btn:focus-visible{outline:3px solid rgba(42,138,133,0.35);outline-offset:2px;}
+.opt-btn.selected{border-color:var(--accent-teal);background-color:var(--accent-teal-light);box-shadow:var(--shadow-btn);}
+.opt-btn.multi.selected{border-color:var(--accent-coral);background-color:var(--accent-coral-light);}
+.opt-icon{font-size:1.35rem;line-height:1;flex-shrink:0;width:30px;text-align:center;}
+.opt-text{flex:1;min-width:0;}
+.opt-label{display:block;font-size:0.95rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere;}
+.opt-sub{display:block;font-size:0.76rem;color:var(--text-muted);line-height:1.4;margin-top:2px;overflow-wrap:anywhere;}
+.check-indicator{
+  flex-shrink:0;width:22px;height:22px;border-radius:50%;
+  border:2px solid #d8cbbc;background-color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.8rem;font-weight:800;color:#fff;line-height:1;
+  transition:background-color .15s ease,border-color .15s ease;
+}
+.opt-btn.multi .check-indicator{border-radius:6px;}
+.opt-btn.selected .check-indicator{background-color:var(--accent-teal);border-color:var(--accent-teal);}
+.opt-btn.multi.selected .check-indicator{background-color:var(--accent-coral);border-color:var(--accent-coral);}
+.output-card{border-color:var(--accent-teal);background-color:var(--bg-output);}
+.output-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.output-header h2{font-size:1.12rem;font-weight:800;}
+.guide-note{display:flex;gap:8px;align-items:flex-start;background-color:var(--accent-teal-light);color:var(--accent-teal-dark);font-size:0.88rem;font-weight:700;border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:12px;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+textarea{
+  width:100%;min-height:210px;resize:vertical;
+  border:1.5px solid var(--border-color);border-radius:var(--radius-md);
+  background-color:#fff;color:var(--text-main);
+  font-family:inherit;font-size:0.92rem;line-height:1.75;padding:14px;
+}
+textarea:focus{outline:3px solid rgba(42,138,133,0.3);border-color:var(--accent-teal);}
+.output-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;}
+.copy-btn{
+  appearance:none;border:none;cursor:pointer;font-family:inherit;
+  background-color:var(--accent-teal);color:#fff;font-size:1rem;font-weight:800;
+  padding:13px 28px;border-radius:999px;box-shadow:var(--shadow-btn);
+  display:inline-flex;align-items:center;gap:8px;min-height:50px;
+  transition:background-color .15s ease,transform .08s ease;
+}
+.copy-btn:hover{background-color:var(--accent-teal-dark);}
+.copy-btn:active{transform:scale(0.98);}
+.copy-btn.copied{background-color:#3a9d5c;}
+.reset-btn{
+  appearance:none;cursor:pointer;font-family:inherit;
+  background-color:#fff;color:var(--text-muted);font-size:0.9rem;font-weight:700;
+  padding:13px 20px;border-radius:999px;border:1.5px solid var(--border-color);min-height:50px;
+}
+.reset-btn:hover{background-color:var(--bg-subtle);color:var(--text-main);}
+.copy-status{min-height:1.4em;font-size:0.85rem;font-weight:700;color:#2f7d4f;margin-top:8px;}
+footer{text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:8px;}
+@media (max-width:480px){
+  body{padding:16px 10px 40px;}
+  h1{font-size:1.35rem;}
+  .card{padding:16px 14px;}
+  .q-note{margin-left:0;}
+  .copy-btn,.reset-btn{flex:1;justify-content:center;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge"><span aria-hidden="true">✏️</span> スケッチ＆ラインアート</div>
+    <h1>塗り絵づくり プロンプトジェネレーター</h1>
+    <p class="subtitle">4つの質問を選ぶだけで、画像生成AI用の塗り絵プロンプトを組み立てます。</p>
+  </header>
+  <main>
+    <section class="card" aria-labelledby="q1-title">
+      <div class="question-header"><span class="q-num">Q1</span><h2 class="q-title" id="q1-title">テーマ</h2><span class="q-note">1つ選択</span></div>
+      <div class="options-grid" id="options-theme"></div>
+    </section>
+    <section class="card" aria-labelledby="q2-title">
+      <div class="question-header"><span class="q-num">Q2</span><h2 class="q-title" id="q2-title">難しさ</h2><span class="q-note">1つ選択</span></div>
+      <div class="options-grid cols-3" id="options-difficulty"></div>
+    </section>
+    <section class="card" aria-labelledby="q3-title">
+      <div class="question-header"><span class="q-num">Q3</span><h2 class="q-title" id="q3-title">一緒に描くもの</h2><span class="q-note">複数選択可（「特になし」は排他）</span></div>
+      <div class="options-grid" id="options-companions"></div>
+    </section>
+    <section class="card" aria-labelledby="q4-title">
+      <div class="question-header"><span class="q-num">Q4</span><h2 class="q-title" id="q4-title">線の太さ</h2><span class="q-note">1つ選択</span></div>
+      <div class="options-grid cols-3" id="options-lineWeight"></div>
+    </section>
+    <section class="card output-card" aria-labelledby="output-title">
+      <div class="output-header"><h2 id="output-title">📋 完成したプロンプト</h2></div>
+      <p class="guide-note"><span aria-hidden="true">💡</span><span>使うときは、キャラクター画像を添付してこのプロンプトを送ってください</span></p>
+      <label class="sr-only" for="prompt-output">完成したプロンプト</label>
+      <textarea id="prompt-output" readonly rows="9"></textarea>
+      <div class="output-actions">
+        <button type="button" id="copy-btn" class="copy-btn"><span aria-hidden="true">📋</span><span id="copy-label">コピー</span></button>
+        <button type="button" id="reset-btn" class="reset-btn">初期設定に戻す</button>
+      </div>
+      <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer>※このページはブラウザ内だけで動作します（外部通信なし）</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  var DATA={
+    theme:[
+      {id:"factory",icon:"⚙️",label:"工場の機械と歯車",sub:"歯車・パイプ・計器・コンベアなど",
+       promptText:"舞台は「工場の機械と歯車」の世界です。背景や周りには、大小さまざまな歯車、つながったパイプ、ベルトコンベア、アナログの計器やメーター、レバー、リベット付きのパネル、ふっくらした蒸気などを楽しく配置してください。"},
+      {id:"flower",icon:"🌷",label:"季節のお花畑",sub:"花々・ちょうちょ・小道・雲など",
+       promptText:"舞台は「季節のお花畑」です。背景や周りには、季節感のあるさまざまな花々、葉っぱやつぼみ、ちょうちょ、草むら、小さな小道、ふんわりした雲や太陽などを、明るく華やかに配置してください。"},
+      {id:"sweets",icon:"🍰",label:"お菓子の国",sub:"ケーキ・キャンディ・クッキーの家など",
+       promptText:"舞台は「お菓子の国」です。背景や周りには、大きなケーキやカップケーキ、渦巻きキャンディ、クッキーやビスケットの家、ドーナツ、チョコレートの川やマカロンの木などを、夢いっぱいに配置してください。"},
+      {id:"sea",icon:"🐠",label:"海の中",sub:"サンゴ・海藻・泡・貝殻など",
+       promptText:"舞台は「海の中」です。背景や周りには、サンゴや海藻、丸い泡、貝殻やヒトデ、波の模様、小さな魚の群れやクラゲなどを、ゆったりと楽しく配置してください。"}
+    ],
+    difficulty:[
+      {id:"easy",icon:"🧸",label:"小さな子向け・大きな面",sub:"シンプルで余白が広く塗りやすい",
+       promptText:"難易度は「小さな子向け・大きな面」です。モチーフは大きくシンプルにし、線で囲まれた面を広く取って、細かいパーツや細い隙間を減らしてください。小さな子でもはみ出さずに楽しく塗れる、余白の多い見やすい構成にしてください。"},
+      {id:"normal",icon:"😊",label:"ふつう",sub:"程よいディテールでバランスよく",
+       promptText:"難易度は「ふつう」です。大きな面と少し細かなパーツをバランスよく組み合わせ、子どもから大人まで楽しく塗れる程よいディテールと密度の構成にしてください。"},
+      {id:"hard",icon:"✨",label:"大人向け・細かい模様",sub:"繊細な装飾がたっぷりの緻密な構図",
+       promptText:"難易度は「大人向け・細かい模様」です。背景やモチーフに繊細な装飾模様や小さなパーツをたっぷり入れ、じっくり塗り込める緻密で密度の高い構成にしてください。ただし線は潰れず、塗り分けが分かるようにしてください。"}
+    ],
+    companions:[
+      {id:"friends",icon:"🧸",label:"小さな仲間たち",sub:"愛らしいミニキャラたち",
+       promptText:"主人公の周りに、小さくて愛らしい仲間キャラクターたちを数体、一緒に描いてください。主人公の世界観に合う、表情豊かで可愛いミニキャラクターにしてください。"},
+      {id:"fairy",icon:"🧚",label:"小さな妖精",sub:"羽のある可憐な妖精",
+       promptText:"主人公の周りに、羽のある小さくて可憐な妖精を一緒に描いてください。妖精らしいふんわりした衣装や星のステッキなど、魔法のような小物を添えてください。"},
+      {id:"animals",icon:"🐰",label:"動物たち",sub:"うさぎや小鳥などの動物",
+       promptText:"主人公の周りに、うさぎや小鳥、子猫などの可愛い動物たちを一緒に描いてください。主人公と仲良く遊んでいるような、ほのぼのした様子にしてください。"},
+      {id:"none",icon:"🚫",label:"特になし",sub:"主人公と背景だけに集中",
+       promptText:"一緒に描くサブキャラクターは入れず、主人公と背景のモチーフに集中した見やすい構図にしてください。"}
+    ],
+    lineWeight:[
+      {id:"thick",icon:"🖍️",label:"太い線",sub:"はっきりした太めの主線",
+       promptText:"線の太さは「太い線」にしてください。輪郭線ははっきりと太く描き、塗る面の境界が一目で分かる、力強い線画にしてください。"},
+      {id:"normal",icon:"✒️",label:"ふつうの線",sub:"適度な太さでメリハリのある線",
+       promptText:"線の太さは「ふつうの線」にしてください。適度な太さで読みやすく、主人公と背景の境界に自然なメリハリがあるきれいな線画にしてください。"},
+      {id:"thin",icon:"🖋️",label:"細い線",sub:"繊細でシャープな細い線",
+       promptText:"線の太さは「細い線」にしてください。繊細でシャープな細い線で描き、細部まで上品に表現できる軽やかな線画にしてください。ただし線が途切れたり薄くなったりしないようにしてください。"}
+    ]
+  };
+  var DEFAULT_STATE={theme:"factory",difficulty:"normal",companions:["none"],lineWeight:"normal"};
+  var state=cloneState(DEFAULT_STATE);
+  function cloneState(s){return{theme:s.theme,difficulty:s.difficulty,companions:s.companions.slice(),lineWeight:s.lineWeight};}
+  function findOption(group,id){
+    for(var i=0;i<DATA[group].length;i++){if(DATA[group][i].id===id)return DATA[group][i];}
+    return null;
+  }
+  function buildPrompt(){
+    var lines=[];
+    lines.push("添付したキャラクター画像のキャラクターを主人公として使ってください。見た目や特徴は添付画像のとおりに保ってください。");
+    lines.push("");
+    var theme=findOption("theme",state.theme);
+    if(theme)lines.push(theme.promptText);
+    state.companions.forEach(function(id){
+      var opt=findOption("companions",id);
+      if(opt)lines.push(opt.promptText);
+    });
+    var difficulty=findOption("difficulty",state.difficulty);
+    if(difficulty)lines.push(difficulty.promptText);
+    var lineWeight=findOption("lineWeight",state.lineWeight);
+    if(lineWeight)lines.push(lineWeight.promptText);
+    lines.push("背景は白、線は黒のみのクリーンな線画にし、グレーの塗りつぶし・ベタ塗り・グラデーション・ハッチング（斜線の影）・立体的な陰影は一切入れないでください。");
+    lines.push("上記の内容を白黒の塗り絵の下絵として描いてください（線画のみ、色と影はなし）");
+    return lines.join("\n");
+  }
+  function isSelected(group,id){
+    if(group==="companions")return state.companions.indexOf(id)!==-1;
+    return state[group]===id;
+  }
+  function renderGroup(group){
+    var container=document.getElementById("options-"+group);
+    if(!container)return;
+    container.innerHTML="";
+    DATA[group].forEach(function(opt){
+      var selected=isSelected(group,opt.id);
+      var btn=document.createElement("button");
+      btn.type="button";
+      btn.className="opt-btn"+(group==="companions"?" multi":"")+(selected?" selected":"");
+      btn.setAttribute("aria-pressed",selected?"true":"false");
+      btn.setAttribute("aria-label",opt.label+"（"+opt.sub+"）");
+      var icon=document.createElement("span");
+      icon.className="opt-icon"; icon.setAttribute("aria-hidden","true"); icon.textContent=opt.icon;
+      var textWrap=document.createElement("span"); textWrap.className="opt-text";
+      var label=document.createElement("span"); label.className="opt-label"; label.textContent=opt.label;
+      var sub=document.createElement("span"); sub.className="opt-sub"; sub.textContent=opt.sub;
+      textWrap.appendChild(label); textWrap.appendChild(sub);
+      var check=document.createElement("span");
+      check.className="check-indicator"; check.setAttribute("aria-hidden","true");
+      check.textContent=selected?"✓":"";
+      btn.appendChild(icon); btn.appendChild(textWrap); btn.appendChild(check);
+      btn.addEventListener("click",function(){handleSelect(group,opt.id);});
+      container.appendChild(btn);
+    });
+  }
+  function renderAll(){
+    renderGroup("theme"); renderGroup("difficulty");
+    renderGroup("companions"); renderGroup("lineWeight");
+    document.getElementById("prompt-output").value=buildPrompt();
+  }
+  function handleSelect(group,id){
+    if(group==="companions"){
+      if(id==="none"){
+        state.companions=["none"];
+      }else{
+        var list=state.companions.filter(function(x){return x!=="none";});
+        var idx=list.indexOf(id);
+        if(idx!==-1){list.splice(idx,1);}else{list.push(id);}
+        if(list.length===0)list=["none"];
+        var order=DATA.companions.map(function(o){return o.id;});
+        list.sort(function(a,b){return order.indexOf(a)-order.indexOf(b);});
+        state.companions=list;
+      }
+    }else{
+      state[group]=id;
+    }
+    renderAll();
+  }
+  var copyBtn=document.getElementById("copy-btn");
+  var copyLabel=document.getElementById("copy-label");
+  var copyStatus=document.getElementById("copy-status");
+  var copyTimer=null;
+  function showCopiedFeedback(){
+    copyBtn.classList.add("copied");
+    copyLabel.textContent="コピーしました！";
+    copyStatus.textContent="プロンプトをクリップボードにコピーしました。";
+    if(copyTimer)clearTimeout(copyTimer);
+    copyTimer=setTimeout(function(){
+      copyBtn.classList.remove("copied");
+      copyLabel.textContent="コピー";
+      copyStatus.textContent="";
+    },2000);
+  }
+  function fallbackCopy(text){
+    var ta=document.getElementById("prompt-output");
+    ta.focus(); ta.select();
+    try{
+      var ok=document.execCommand("copy");
+      if(ok){showCopiedFeedback();}
+      else{copyStatus.textContent="コピーできませんでした。テキストを選択して手動でコピーしてください。";}
+    }catch(e){
+      copyStatus.textContent="コピーできませんでした。テキストを選択して手動でコピーしてください。";
+    }
+    ta.setSelectionRange(0,0); ta.blur();
+  }
+  copyBtn.addEventListener("click",function(){
+    var text=document.getElementById("prompt-output").value;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(showCopiedFeedback,function(){fallbackCopy(text);});
+    }else{fallbackCopy(text);}
+  });
+  document.getElementById("reset-btn").addEventListener("click",function(){
+    state=cloneState(DEFAULT_STATE);
+    renderAll();
+    copyStatus.textContent="初期設定に戻しました。";
+    if(copyTimer)clearTimeout(copyTimer);
+    copyTimer=setTimeout(function(){copyStatus.textContent="";},2000);
+  });
+  renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>壁紙づくり プロンプト組み立てジェネレーター</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="壁紙づくり">
+<meta property="og:description" content="場面と雰囲気を選ぶだけ。キャラクター画像を使った壁紙イラストのプロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/013-kabegami.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/013-kabegami-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="壁紙づくり">
+<meta name="twitter:description" content="場面と雰囲気を選ぶだけ。キャラクター画像を使った壁紙イラストのプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/013-kabegami-v4.jpg">
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --sub: #64748b;
+      --border: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-hover: #4338ca;
+      --success: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 14px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      margin: 0 0 6px;
+      letter-spacing: 0.02em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--sub);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .q-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .opt-btn {
+      appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .opt-btn:hover {
+      border-color: #a5b4fc;
+      background: #f8faff;
+    }
+
+    .opt-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+    }
+
+    .note {
+      font-size: 0.85rem;
+      color: #334155;
+      background: #f1f5f9;
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .output-box {
+      width: 100%;
+      min-height: 220px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: var(--text);
+      background: #fcfdff;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .output-box:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .copy-btn {
+      flex: 1;
+      min-width: 180px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      padding: 13px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.99);
+    }
+
+    .copy-btn.copied {
+      background: var(--success);
+    }
+
+    .copy-msg {
+      font-size: 0.84rem;
+      color: var(--success);
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+
+    @media (max-width: 480px) {
+      .options {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .opt-btn {
+        font-size: 0.86rem;
+        padding: 11px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>壁紙づくり プロンプト生成</h1>
+      <p>ボタンを選ぶだけで、キャラクター壁紙用の生成プロンプトが完成します</p>
+    </header>
+
+    <section class="card" aria-labelledby="q1-label">
+      <h2 class="q-title" id="q1-label">Q1 場面 <span class="badge">1つ選択</span></h2>
+      <div class="options" id="q1-options"></div>
+    </section>
+
+    <section class="card" aria-labelledby="q2-label">
+      <h2 class="q-title" id="q2-label">Q2 雰囲気 <span class="badge">1つ選択</span></h2>
+      <div class="options" id="q2-options"></div>
+    </section>
+
+    <section class="card" aria-labelledby="q3-label">
+      <h2 class="q-title" id="q3-label">Q3 一緒に描くもの <span class="badge">複数選択可</span></h2>
+      <div class="options" id="q3-options"></div>
+    </section>
+
+    <section class="card" aria-labelledby="q4-label">
+      <h2 class="q-title" id="q4-label">Q4 サイズ <span class="badge">1つ選択</span></h2>
+      <div class="options" id="q4-options"></div>
+    </section>
+
+    <section class="card" aria-labelledby="out-label">
+      <h2 class="q-title" id="out-label">完成プロンプト</h2>
+      <div class="note">
+        使うときは、キャラクター画像を添付してこのプロンプトを送ってください。
+      </div>
+      <textarea id="prompt-output" class="output-box" readonly aria-label="完成プロンプト"></textarea>
+      <div class="actions">
+        <button type="button" id="copy-btn" class="copy-btn">プロンプトをコピー</button>
+        <span id="copy-msg" class="copy-msg" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const DATA = {
+        scene: [
+          {
+            id: "factory",
+            label: "工場で作業中",
+            text: "あたたかみのある小さな工場の中で、道具を手に楽しく作業をしている場面"
+          },
+          {
+            id: "season",
+            label: "季節の風景",
+            text: "美しい四季の自然が広がる屋外の風景の中で、気持ちよく過ごしている場面"
+          },
+          {
+            id: "room",
+            label: "お部屋でまったり",
+            text: "心地よい光が差し込むお部屋の中で、クッションや小物に囲まれてまったりくつろいでいる場面"
+          },
+          {
+            id: "outing",
+            label: "おでかけ",
+            text: "開放感のある街並みや公園へ、わくわくした様子でおでかけしている場面"
+          }
+        ],
+        mood: [
+          {
+            id: "pastel",
+            label: "パステルでやさしい",
+            text: "パステルカラーを基調とした、やわらかくやさしい光の雰囲気"
+          },
+          {
+            id: "colorful",
+            label: "元気でカラフル",
+            text: "明るく鮮やかな配色で、ポップで元気いっぱいのカラフルな雰囲気"
+          },
+          {
+            id: "night",
+            label: "夜のしっとり",
+            text: "深い夜空とやさしい灯りが溶け合う、静かでしっとりとした夜の雰囲気"
+          },
+          {
+            id: "watercolor",
+            label: "水彩風",
+            text: "透明感のあるにじみや紙の質感が活きた、繊細でやさしい水彩画風のタッチと雰囲気"
+          }
+        ],
+        items: [
+          {
+            id: "gear",
+            label: "歯車の飾り",
+            text: "さりげなく配置された歯車の飾り"
+          },
+          {
+            id: "friends",
+            label: "小さな仲間たち",
+            text: "寄り添って楽しそうにしている小さな仲間たち"
+          },
+          {
+            id: "box",
+            label: "段ボール箱",
+            text: "無地の段ボール箱"
+          },
+          {
+            id: "none",
+            label: "特になし",
+            text: ""
+          }
+        ],
+        size: [
+          {
+            id: "mobile",
+            label: "スマホ縦長",
+            text: "スマートフォン用の縦長サイズ（アスペクト比9:16、上下に時計やアイコンを置きやすい余白を意識した構図）"
+          },
+          {
+            id: "pc",
+            label: "PC横長",
+            text: "PC壁紙用の横長サイズ（アスペクト比16:9、広々とした背景を活かしたバランスのよい構図）"
+          },
+          {
+            id: "square",
+            label: "正方形アイコン",
+            text: "SNSなどで使いやすい正方形サイズ（アスペクト比1:1、キャラクターが中央で映える構図）"
+          }
+        ]
+      };
+
+      const state = {
+        scene: "room",
+        mood: "pastel",
+        items: ["none"],
+        size: "mobile"
+      };
+
+      const els = {
+        q1: document.getElementById("q1-options"),
+        q2: document.getElementById("q2-options"),
+        q3: document.getElementById("q3-options"),
+        q4: document.getElementById("q4-options"),
+        output: document.getElementById("prompt-output"),
+        copyBtn: document.getElementById("copy-btn"),
+        copyMsg: document.getElementById("copy-msg")
+      };
+
+      function renderButtons(container, list, isSelected, onClick) {
+        container.innerHTML = "";
+        list.forEach(function (item) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn" + (isSelected(item.id) ? " active" : "");
+          btn.textContent = item.label;
+          btn.setAttribute("aria-pressed", isSelected(item.id) ? "true" : "false");
+          btn.addEventListener("click", function () {
+            onClick(item.id);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function buildPrompt() {
+        const scene = DATA.scene.find(function (x) { return x.id === state.scene; });
+        const mood = DATA.mood.find(function (x) { return x.id === state.mood; });
+        const size = DATA.size.find(function (x) { return x.id === state.size; });
+
+        const selectedItems = DATA.items.filter(function (x) {
+          return x.id !== "none" && state.items.indexOf(x.id) !== -1;
+        });
+
+        const itemLine = selectedItems.length > 0
+          ? "一緒に描くもの：" + selectedItems.map(function (x) { return x.text; }).join("、")
+          : "一緒に描くもの：特になし（主人公と背景をすっきり見せる構成）";
+
+        return [
+          "添付したキャラクター画像のキャラクターを主人公として使ってください。見た目や特徴は添付画像のとおりに保ってください。",
+          "",
+          "場面：" + scene.text,
+          "雰囲気：" + mood.text,
+          itemLine,
+          "サイズ・構図：" + size.text,
+          "",
+          "イラスト内に文字・ロゴ・数字・透かしは一切入れないでください。",
+          "上記の内容を1枚のイラストとして描いてください（文字なし）"
+        ].join("\n");
+      }
+
+      function updateUI() {
+        renderButtons(
+          els.q1,
+          DATA.scene,
+          function (id) { return state.scene === id; },
+          function (id) {
+            state.scene = id;
+            updateUI();
+          }
+        );
+
+        renderButtons(
+          els.q2,
+          DATA.mood,
+          function (id) { return state.mood === id; },
+          function (id) {
+            state.mood = id;
+            updateUI();
+          }
+        );
+
+        renderButtons(
+          els.q3,
+          DATA.items,
+          function (id) { return state.items.indexOf(id) !== -1; },
+          function (id) {
+            if (id === "none") {
+              state.items = ["none"];
+            } else {
+              const withoutNone = state.items.filter(function (x) { return x !== "none"; });
+              const idx = withoutNone.indexOf(id);
+              if (idx >= 0) {
+                withoutNone.splice(idx, 1);
+              } else {
+                withoutNone.push(id);
+              }
+              state.items = withoutNone.length > 0 ? withoutNone : ["none"];
+            }
+            updateUI();
+          }
+        );
+
+        renderButtons(
+          els.q4,
+          DATA.size,
+          function (id) { return state.size === id; },
+          function (id) {
+            state.size = id;
+            updateUI();
+          }
+        );
+
+        els.output.value = buildPrompt();
+      }
+
+      let copyTimer = null;
+      els.copyBtn.addEventListener("click", function () {
+        const text = els.output.value;
+
+        function onSuccess() {
+          els.copyBtn.textContent = "コピーしました！";
+          els.copyBtn.classList.add("copied");
+          els.copyMsg.textContent = "クリップボードにコピーしました";
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(function () {
+            els.copyBtn.textContent = "プロンプトをコピー";
+            els.copyBtn.classList.remove("copied");
+            els.copyMsg.textContent = "";
+          }, 2200);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onSuccess).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+
+        function fallbackCopy() {
+          els.output.focus();
+          els.output.select();
+          try {
+            document.execCommand("copy");
+            onSuccess();
+          } catch (e) {
+            els.copyMsg.textContent = "コピーできませんでした。手動で選択してコピーしてください。";
+          }
+        }
+      });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

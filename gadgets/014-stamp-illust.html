@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>スタンプ風イラスト プロンプトジェネレーター</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="スタンプ風イラスト">
+<meta property="og:description" content="気持ちとポーズを選ぶだけ。キャラクター画像を使ったスタンプ風イラストのプロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/014-stamp-illust.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/014-stamp-illust-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="スタンプ風イラスト">
+<meta name="twitter:description" content="気持ちとポーズを選ぶだけ。キャラクター画像を使ったスタンプ風イラストのプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/014-stamp-illust-v4.jpg">
+  <style>
+    :root {
+      --bg-color: #f4f7f9;
+      --card-bg: #ffffff;
+      --text-main: #2d3748;
+      --text-sub: #64748b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-light: #eff6ff;
+      --accent-green: #10b981;
+      --accent-amber-bg: #fffbeb;
+      --accent-amber-border: #fcd34d;
+      --accent-amber-text: #92400e;
+      --border-color: #e2e8f0;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", Meiryo, sans-serif;
+      background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; padding: 16px 12px 48px;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 20px; padding: 8px 4px 4px; }
+    header h1 { font-size: 1.5rem; font-weight: 800; color: #1e293b; letter-spacing: 0.02em; margin-bottom: 6px; }
+    header p { margin: 0; font-size: 0.9rem; color: var(--text-sub); }
+    .card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); }
+    .question-group { margin-bottom: 22px; }
+    .question-group:last-child { margin-bottom: 0; }
+    .question-title { font-size: 1rem; font-weight: 700; color: #1e293b; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .q-badge { display: inline-flex; align-items: center; justify-content: center; background: var(--primary); color: #fff; font-size: 0.78rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; flex-shrink: 0; }
+    .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 560px) {
+      .options-grid { grid-template-columns: repeat(4, 1fr); }
+      .options-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .option-btn {
+      appearance: none; border: 2px solid var(--border-color); background: #fff; border-radius: var(--radius-md);
+      padding: 12px 10px; font-size: 0.95rem; font-weight: 600; color: var(--text-main); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.08s ease;
+      min-height: 52px; text-align: center; line-height: 1.35; font-family: inherit;
+    }
+    .option-btn:hover { border-color: #93c5fd; background: #f8fafc; }
+    .option-btn:active { transform: scale(0.98); }
+    .option-btn:focus-visible { outline: 3px solid rgba(59, 130, 246, 0.45); outline-offset: 2px; }
+    .option-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary-hover); box-shadow: 0 2px 6px rgba(59, 130, 246, 0.18); }
+    .option-btn .radio-dot {
+      width: 14px; height: 14px; border-radius: 50%; border: 2px solid #94a3b8;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: #fff;
+      transition: border-color 0.15s ease;
+    }
+    .option-btn.active .radio-dot { border-color: var(--primary); }
+    .option-btn.active .radio-dot::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+    .output-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+    .output-title { font-size: 1.05rem; font-weight: 700; color: #1e293b; }
+    .notice-box {
+      background-color: var(--accent-amber-bg); border: 1px solid var(--accent-amber-border); color: var(--accent-amber-text);
+      border-radius: var(--radius-md); padding: 12px 14px; font-size: 0.88rem; font-weight: 600; margin-bottom: 14px;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .notice-icon { flex-shrink: 0; font-size: 1rem; line-height: 1.4; }
+    #prompt-output {
+      width: 100%; min-height: 190px; border: 1.5px solid var(--border-color); border-radius: var(--radius-md);
+      background: #f8fafc; padding: 14px; font-size: 0.95rem; line-height: 1.75; color: #1e293b;
+      resize: vertical; font-family: inherit;
+    }
+    .copy-btn {
+      width: 100%; margin-top: 14px; background: var(--primary); color: #fff; border: none; border-radius: var(--radius-md);
+      padding: 15px 16px; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.28); font-family: inherit;
+    }
+    .copy-btn:hover { background: var(--primary-hover); }
+    .copy-btn:active { transform: scale(0.99); }
+    .copy-btn.copied { background: var(--accent-green); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28); }
+    .copy-status {
+      margin-top: 10px; text-align: center; font-size: 0.9rem; font-weight: 600; color: var(--accent-green);
+      min-height: 1.4em; opacity: 0; transition: opacity 0.2s ease;
+    }
+    .copy-status.show { opacity: 1; }
+    .copy-status.error { color: #dc2626; }
+    @media (max-width: 480px) {
+      body { padding: 12px 10px 40px; }
+      header h1 { font-size: 1.35rem; }
+      .card { padding: 16px 14px; }
+      .option-btn { font-size: 0.92rem; padding: 11px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎨 スタンプ風イラスト プロンプトジェネレーター</h1>
+      <p>4つの質問に答えるだけで、キャラクター画像と一緒に使えるイラスト生成プロンプトが組み上がります。</p>
+    </header>
+    <main>
+      <section class="card" aria-label="質問">
+        <div class="question-group">
+          <h2 class="question-title"><span class="q-badge">Q1</span>気持ち</h2>
+          <div class="options-grid" data-group="emotion">
+            <button type="button" class="option-btn active" data-value="happy" aria-pressed="true"><span class="radio-dot" aria-hidden="true"></span>うれしい</button>
+            <button type="button" class="option-btn" data-value="tired" aria-pressed="false"><span class="radio-dot" aria-hidden="true"></span>おつかれ</button>
+            <button type="button" class="option-btn" data-value="fighting" aria-pressed="false"><span class="radio-dot" aria-hidden="true"></span>がんばる</button>
+            <button type="button" class="option-btn" data-value="sleepy" aria-pressed="false"><span class="radio-dot" aria-hidden="true"></span>ねむい</button>
+          </div>
+        </div>
+        <div class="question-group">
+          <h2 class="question-title"><span class="q-badge">Q2</span>ポーズ・動き</h2>
+          <div class="options-grid" data-group="pose">
+            <button type="button" class="option-btn active" data-value="wave" aria-pressed="true"><span class="radio-dot" aria-hidden="true"></span>手を振る</button>
+            <button type="button" class="option-btn" data-value="jump" aria-pressed="false"><span class="radio-dot" aria-hidden="true"></span>跳ねる</button>
+            <button type="button" class="option-btn" data-value="lie" aria-pressed="false"><span class="radio-dot" aria-hidden="true"></span>寝転ぶ</button>
+            <button type="button" class="option-btn" data-value="tool" aria-pressed="false"><span class="radio-dot" aria-hidden="true"></span>道具を持つ</button>
+          </div>
+        </div>
+        <div class="question-group">
+          <h2 class="question-title"><span class="q-badge">Q3</span>入れる文字</h2>
+          <div class="options-grid" data-group="text">
+            <button type="button" class="option-btn active" data-value="thanks" aria-pressed="true"><span class="radio-dot" aria-hidden="true"></span>ありがとう</button>
+            <button type="button" class="option-btn" data-value="otsukare" aria-pressed="false"><span class="radio-dot" aria-hidden="true"></span>おつかれさま</button>
+            <button type="button" class="option-btn" data-value="ganbarou" aria-pressed="false"><span class="radio-dot" aria-hidden="true"></span>がんばろう</button>
+            <button type="button" class="option-btn" data-value="none" aria-pressed="false"><span class="radio-dot" aria-hidden="true"></span>文字なし</button>
+          </div>
+        </div>
+        <div class="question-group">
+          <h2 class="question-title"><span class="q-badge">Q4</span>仕上がり</h2>
+          <div class="options-grid cols-3" data-group="finish">
+            <button type="button" class="option-btn active" data-value="white" aria-pressed="true"><span class="radio-dot" aria-hidden="true"></span>白背景で切り抜き風</button>
+            <button type="button" class="option-btn" data-value="color" aria-pressed="false"><span class="radio-dot" aria-hidden="true"></span>色付き背景</button>
+            <button type="button" class="option-btn" data-value="line" aria-pressed="false"><span class="radio-dot" aria-hidden="true"></span>線画だけ</button>
+          </div>
+        </div>
+      </section>
+      <section class="card" aria-label="完成プロンプト">
+        <div class="output-header">
+          <div class="output-title">✨ 完成プロンプト</div>
+        </div>
+        <div class="notice-box">
+          <span class="notice-icon" aria-hidden="true">⚠️</span>
+          <span>使うときは、キャラクター画像を添付してこのプロンプトを送ってください</span>
+        </div>
+        <textarea id="prompt-output" readonly aria-label="完成プロンプト"></textarea>
+        <button type="button" id="copy-btn" class="copy-btn">
+          <span aria-hidden="true">📋</span>
+          <span id="copy-btn-text">プロンプトをコピーする</span>
+        </button>
+        <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+  </div>
+  <script>
+    (function () {
+      "use strict";
+      var state = { emotion: "happy", pose: "wave", text: "thanks", finish: "white" };
+      var emotionMap = {
+        happy: "うれしい気持ちを表す、明るくにこにこした笑顔で、目をキラキラと輝かせて",
+        tired: "おつかれの気持ちを表す、少し疲れてほっと一息ついているような、ゆるやかで穏やかな表情で",
+        fighting: "がんばる気持ちを表す、気合いの入った力強い表情で、やる気に満ちた目つきをして",
+        sleepy: "ねむい気持ちを表す、うとうとして目を半分閉じ、あくびが出そうな眠そうな表情で"
+      };
+      var poseMap = {
+        wave: "片手を大きく振って挨拶しているポーズで",
+        jump: "両手を上げて元気よくぴょんと跳ねている、躍動感のあるポーズで",
+        lie: "ごろんと寝転んでくつろいでいるポーズで",
+        tool: "気持ちや場面に合った小道具を手に持っているポーズで"
+      };
+      var textMap = { thanks: "ありがとう", otsukare: "おつかれさま", ganbarou: "がんばろう", none: "" };
+      var finishMap = {
+        white: "背景は真っ白で、キャラクターの輪郭に沿ってきれいに切り抜かれたステッカー（スタンプ）風の仕上がりにしてください。余計な背景や影は入れないでください。",
+        color: "背景は気持ちに合った明るくやさしい色で塗りつぶし、キャラクターが引き立つようにしてください。",
+        line: "色は塗らず、黒い線だけで描く線画の仕上がりにしてください。背景は白で、塗りつぶしは入れないでください。"
+      };
+      var promptOutput = document.getElementById("prompt-output");
+      var copyBtn = document.getElementById("copy-btn");
+      var copyBtnText = document.getElementById("copy-btn-text");
+      var copyStatus = document.getElementById("copy-status");
+      var copyTimer = null;
+      function buildPrompt() {
+        var emotionText = emotionMap[state.emotion] || "";
+        var poseText = poseMap[state.pose] || "";
+        var selectedText = textMap[state.text] || "";
+        var finishText = finishMap[state.finish] || "";
+        var textInstruction;
+        if (selectedText) {
+          textInstruction = "イラストの中に「" + selectedText + "」という文字を、正確に、大きく読みやすく描いてください。文字はキャラクターとバランスよく配置し、スタンプとして一目で伝わるようにしてください。文字の誤字や崩れがないようにしてください。";
+        } else {
+          textInstruction = "イラストの中に文字は一切入れないでください。文字や記号、ロゴなども描かないでください。";
+        }
+        var lines = [
+          "添付したキャラクター画像のキャラクターを主人公として使ってください。見た目や特徴は添付画像のとおりに保ってください。",
+          "そのキャラクターが、" + emotionText + "、" + poseText + "いる様子を、スタンプとして使いやすい1枚絵のイラストとして描いてください。表情や動きが一目で伝わる、シンプルでかわいらしい構図にしてください。",
+          textInstruction,
+          finishText,
+          "上記の内容を1枚のイラストとして描いてください"
+        ];
+        return lines.join("\n");
+      }
+      function updatePrompt() { promptOutput.value = buildPrompt(); }
+      function setupOptionGroups() {
+        var groups = document.querySelectorAll(".options-grid[data-group]");
+        groups.forEach(function (group) {
+          var groupName = group.getAttribute("data-group");
+          var buttons = group.querySelectorAll(".option-btn");
+          buttons.forEach(function (button) {
+            button.addEventListener("click", function () {
+              buttons.forEach(function (btn) {
+                btn.classList.remove("active");
+                btn.setAttribute("aria-pressed", "false");
+              });
+              button.classList.add("active");
+              button.setAttribute("aria-pressed", "true");
+              state[groupName] = button.getAttribute("data-value");
+              updatePrompt();
+            });
+          });
+        });
+      }
+      function showCopyFeedback(success) {
+        if (copyTimer) { clearTimeout(copyTimer); }
+        if (success) {
+          copyBtn.classList.add("copied");
+          copyBtnText.textContent = "コピーしました！";
+          copyStatus.textContent = "✅ プロンプトをコピーしました";
+          copyStatus.classList.remove("error");
+          copyStatus.classList.add("show");
+        } else {
+          copyBtn.classList.remove("copied");
+          copyBtnText.textContent = "プロンプトをコピーする";
+          copyStatus.textContent = "⚠️ コピーできませんでした。プロンプト欄を長押し（または選択）してコピーしてください";
+          copyStatus.classList.add("error");
+          copyStatus.classList.add("show");
+        }
+        copyTimer = setTimeout(function () {
+          copyBtn.classList.remove("copied");
+          copyBtnText.textContent = "プロンプトをコピーする";
+          copyStatus.classList.remove("show");
+        }, 2500);
+      }
+      function copyPrompt() {
+        const textToCopy = promptOutput.value;
+        function fallbackCopy() {
+          try {
+            promptOutput.focus();
+            promptOutput.select();
+            promptOutput.setSelectionRange(0, textToCopy.length);
+            const successful = document.execCommand("copy");
+            showCopyFeedback(successful);
+          } catch (err) {
+            showCopyFeedback(false);
+          }
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(textToCopy)
+            .then(function () { showCopyFeedback(true); })
+            .catch(function () { fallbackCopy(); });
+        } else {
+          fallbackCopy();
+        }
+      }
+      setupOptionGroups();
+      copyBtn.addEventListener("click", copyPrompt);
+      updatePrompt();
+    })();
+  </script>
+</body>
+</html>
