@@ -1,16 +1,248 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="UTF-8">
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>プロンプト組み立てガジェット集</title>
-<style>body{font-family:sans-serif;max-width:640px;margin:0 auto;padding:20px 16px;background:#faf7f2;color:#2d2926}
-a{display:block;background:#fff;border:1px solid #e6dfd5;border-radius:14px;padding:16px;margin:12px 0;color:#2d2926;text-decoration:none;font-weight:700}
-small{display:block;color:#6e655f;font-weight:400;margin-top:4px}</style></head><body>
-<h1>プロンプト組み立てガジェット集</h1>
-<p>質問に答えると、AIチャットにそのまま貼れるプロンプトが組み上がります。</p>
-<a href="gadgets/001-oosouji-15min.html">年末の大掃除を15分ずつ進める段取り<small>場所・時間・苦手・道具を選ぶだけ</small></a>
-<a href="gadgets/002-reizouko-kondate.html">冷蔵庫の残り物で今夜の献立<small>食材と調味料を選ぶだけ。結果カード画像保存つき</small></a>
-<a href="gadgets/003-christmas-gift.html">クリスマスプレゼント選び相談<small>相手・予算・好み・避けたいものを選ぶだけ。結果カード画像保存つき</small></a>
-<a href="gadgets/004-nengajo-aisatsu.html">年賀状・年末挨拶の一文作り<small>相手・媒体・雰囲気・入れたい要素を選ぶだけ</small></a>
-<a href="gadgets/005-hotto-ippai.html">寒い夜のほっとする一杯プラン<small>気分・家にあるもの・避けたいもの・時間を選ぶだけ</small></a>
-<a href="gadgets/006-furusato-kakekomi.html">ふるさと納税、締切前の駆け込み相談<small>予算・欲しい返礼品・家族構成・進み具合を選ぶだけ</small></a>
-</body></html>
+<meta name="description" content="質問に答えるとAIチャットに貼れるプロンプトが組み上がり、結果は画像レポートで返ってきます。note記事のネタ・素材作りにも使えます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="プロンプト組み立てガジェット集">
+<meta property="og:description" content="質問に答えるとAIチャットに貼れるプロンプトが組み上がり、結果は画像レポートで返ってきます。note記事のネタ・素材作りにも使えます。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/002-reizouko-kondate-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="プロンプト組み立てガジェット集">
+<meta name="twitter:description" content="質問に答えるとAIチャットに貼れるプロンプトが組み上がり、結果は画像レポートで返ってきます。note記事のネタ・素材作りにも使えます。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/002-reizouko-kondate-v4.jpg">
+<style>
+  :root{
+    --ink:#3a2f2a; --muted:#7a6a60; --accent:#d96c4f; --accent-soft:#fdeee7;
+    --card:#fffdf9; --border:#f0ddc9;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:
+      radial-gradient(circle at 12% 6%, rgba(255,183,165,.55), transparent 32%),
+      radial-gradient(circle at 88% 14%, rgba(168,216,190,.5), transparent 34%),
+      radial-gradient(circle at 50% 96%, rgba(255,224,168,.55), transparent 40%),
+      linear-gradient(160deg,#fff6ec 0%,#fdf1e7 45%,#eef7f0 100%);
+    min-height:100vh;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
+    background-image:radial-gradient(rgba(217,108,79,.16) 2px, transparent 2.5px);
+    background-size:26px 26px;
+  }
+  .wrap{position:relative; max-width:980px; margin:0 auto; padding:28px 16px 48px}
+  header{text-align:center; padding:10px 0 6px}
+  .badge{display:inline-block; background:#fff; border:2px dashed #f2b28f; color:var(--accent);
+    font-size:.78rem; font-weight:700; padding:4px 14px; border-radius:999px; transform:rotate(-1.5deg)}
+  h1{margin:12px 0 8px; font-size:clamp(1.5rem,5vw,2.2rem); letter-spacing:.02em}
+  .lead{margin:0 auto; max-width:620px; color:var(--muted); line-height:1.7; font-size:.95rem}
+  .controls{margin:22px auto 6px; max-width:720px; background:rgba(255,253,249,.88);
+    border:1.5px solid var(--border); border-radius:20px; padding:16px; box-shadow:0 6px 20px rgba(180,120,80,.10)}
+  .search{width:100%; padding:12px 16px; font-size:1rem; border:2px solid #f2cdb4; border-radius:999px;
+    background:#fff; color:var(--ink); outline:none}
+  .search:focus{border-color:var(--accent)}
+  .filter-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px}
+  .filter-label{font-size:.8rem; font-weight:700; color:var(--muted); margin-right:2px}
+  .chip{appearance:none; border:1.5px solid #ecc9ae; background:#fff; color:var(--ink);
+    padding:7px 14px; border-radius:999px; font-size:.88rem; cursor:pointer; font-family:inherit;
+    transition:all .15s ease}
+  .chip:hover{border-color:var(--accent)}
+  .chip.active{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700}
+  .chip.all{background:var(--accent-soft); font-weight:700}
+  .count{text-align:center; color:var(--muted); font-size:.88rem; margin:16px 0 4px}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px; margin-top:12px}
+  .card{background:var(--card); border:1.5px solid var(--border); border-radius:20px; overflow:hidden;
+    box-shadow:0 6px 18px rgba(180,120,80,.10); display:flex; flex-direction:column}
+  .card button.thumb{display:block; line-height:0; padding:0; border:none; background:none; cursor:zoom-in; width:100%}
+  .card img{width:100%; aspect-ratio:4/5; object-fit:cover; object-position:top; display:block}
+  .open-btn{display:inline-block; text-align:center; background:var(--accent); color:#fff; font-weight:700;
+    text-decoration:none; padding:10px 14px; border-radius:999px; font-size:.9rem}
+  .open-btn:hover{opacity:.88}
+  .lightbox{position:fixed; inset:0; z-index:100; background:rgba(30,20,16,.88);
+    display:none; align-items:center; justify-content:center; padding:16px; cursor:zoom-out}
+  .lightbox.open{display:flex}
+  .lightbox figure{margin:0; max-width:min(96vw,720px); max-height:96vh; text-align:center}
+  .lightbox img{max-width:100%; max-height:88vh; object-fit:contain; border-radius:12px; display:block; margin:0 auto}
+  .lightbox figcaption{color:#fff; font-size:.9rem; margin-top:10px}
+  .lightbox-close{position:absolute; top:14px; right:14px; width:44px; height:44px; border-radius:50%;
+    border:none; background:rgba(255,255,255,.92); color:var(--ink); font-size:1.3rem; line-height:1; cursor:pointer}
+  .card-body{padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1}
+  .card h2{margin:0; font-size:1.05rem; line-height:1.45}
+  .card h2 a{color:var(--ink); text-decoration:none}
+  .card h2 a:hover{color:var(--accent)}
+  .card p{margin:0; color:var(--muted); font-size:.88rem; line-height:1.6; flex:1}
+  .tags{display:flex; flex-wrap:wrap; gap:6px}
+  .tag{font-size:.74rem; font-weight:700; padding:3px 10px; border-radius:999px}
+  .tag.season{background:#e7f3ea; color:#3e7d55}
+  .tag.category{background:#fdeee7; color:#c2543a}
+  .empty{text-align:center; color:var(--muted); padding:36px 0; display:none}
+  footer{text-align:center; color:var(--muted); font-size:.8rem; margin-top:36px}
+  @media (max-width:480px){ .grid{grid-template-columns:1fr 1fr; gap:12px} .card h2{font-size:.92rem} .card p{display:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">プロンプト組み立て♪</span>
+    <h1>プロンプト組み立てガジェット集</h1>
+    <p class="lead">質問に答えると、AIチャットにそのまま貼れるプロンプトが組み上がります。結果は1枚の画像レポートで返ってきます。note記事のネタ探しや素材作りにも使えます。</p>
+  </header>
+
+  <section class="controls" aria-label="検索と絞り込み">
+    <input id="search" class="search" type="search" placeholder="キーワードで検索（例：献立、挨拶、冬）" aria-label="キーワード検索">
+    <div class="filter-row" id="seasonFilters"><span class="filter-label">季節</span></div>
+    <div class="filter-row" id="categoryFilters"><span class="filter-label">内容</span></div>
+    <div class="filter-row">
+      <button type="button" class="chip all" id="showAll">全て表示</button>
+    </div>
+  </section>
+
+  <p class="count" id="count"></p>
+  <main class="grid" id="grid"></main>
+  <p class="empty" id="empty">条件に合うガジェットがありません。「全て表示」で戻せます。</p>
+
+  <footer>サンプル画像をタップすると拡大表示します。ガジェットへはタイトルか「ガジェットを開く」からどうぞ</footer>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="サンプル画像の拡大表示">
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="閉じる">×</button>
+  <figure>
+    <img id="lightboxImg" src="" alt="">
+    <figcaption id="lightboxCaption"></figcaption>
+  </figure>
+</div>
+
+<script>
+(function(){
+  var GADGETS = [
+    {title:"年末の大掃除15分段取り", desc:"場所・時間・苦手・道具を選ぶだけ。15分ずつの段取りプロンプトが組み上がります。",
+     href:"gadgets/001-oosouji-15min.html", img:"samples/sample_001_oosouji_v1.webp", season:"年末年始", category:"暮らし"},
+    {title:"冷蔵庫の残り物で今夜の献立", desc:"食材と調味料を選ぶだけ。買い足しなしの献立プロンプトが組み上がります。",
+     href:"gadgets/002-reizouko-kondate.html", img:"samples/sample_002_kondate_v1.webp", season:"通年", category:"料理・食事"},
+    {title:"クリスマスプレゼント選び相談", desc:"相手・予算・好み・避けたいものを選ぶだけ。候補5つの相談プロンプト完成。",
+     href:"gadgets/003-christmas-gift.html", img:"samples/sample_003_present_v1.webp", season:"年末年始", category:"贈り物・挨拶"},
+    {title:"年賀状・年末挨拶の一文作り", desc:"相手・媒体・雰囲気・入れたい要素を選ぶだけ。長さ違い3案のプロンプト完成。",
+     href:"gadgets/004-nengajo-aisatsu.html", img:"samples/sample_004_nengajo_v1.webp", season:"年末年始", category:"贈り物・挨拶"},
+    {title:"寒い夜のほっとする一杯プラン", desc:"気分・家にあるもの・避けたいもの・時間を選ぶだけ。温かい一杯3案のプロンプト完成。",
+     href:"gadgets/005-hotto-ippai.html", img:"samples/sample_005_hotto_v1.webp", season:"冬", category:"料理・食事"},
+    {title:"ふるさと納税、締切前の駆け込み相談", desc:"予算・欲しい返礼品・家族構成・進み具合を選ぶだけ。駆け込み手順のプロンプト完成。",
+     href:"gadgets/006-furusato-kakekomi.html", img:"samples/sample_006_furusato_v1.webp", season:"年末年始", category:"お金・手続き"},
+    {title:"おせち・正月料理の段取り逆算", desc:"人数・作りたいもの・買うもの・段取りの希望を選ぶだけ。逆算段取りのプロンプト完成。",
+     href:"gadgets/007-osechi-dandori.html", img:"samples/sample_007_osechi_v1.webp", season:"年末年始", category:"料理・食事"},
+    {title:"旅行の持ち物チェックリスト", desc:"行き先・泊数・季節・心配事を選ぶだけ。持ち物チェックリストのプロンプト完成。",
+     href:"gadgets/008-ryokou-mochimono.html", img:"samples/sample_008_ryokou_v1.webp", season:"通年", category:"暮らし"},
+    {title:"部屋の模様替え・収納の相談", desc:"場所・困りごと・予算・時間を選ぶだけ。模様替え・収納相談のプロンプト完成。",
+     href:"gadgets/009-heya-moyougae.html", img:"samples/sample_009_moyougae_v1.webp", season:"通年", category:"暮らし"}
+  ];
+  var SEASONS = ["年末年始","冬","通年"];
+  var CATEGORIES = ["暮らし","料理・食事","贈り物・挨拶","お金・手続き"];
+
+  var state = {query:"", season:null, category:null};
+
+  function matches(g){
+    if(state.season && g.season !== state.season) return false;
+    if(state.category && g.category !== state.category) return false;
+    if(state.query){
+      var hay = (g.title + " " + g.desc + " " + g.season + " " + g.category).toLowerCase();
+      if(hay.indexOf(state.query.toLowerCase()) === -1) return false;
+    }
+    return true;
+  }
+
+  var grid = document.getElementById("grid");
+  var count = document.getElementById("count");
+  var empty = document.getElementById("empty");
+
+  function render(){
+    var list = GADGETS.filter(matches);
+    grid.innerHTML = list.map(function(g){
+      return '<article class="card">'
+        + '<button type="button" class="thumb" data-img="' + g.img + '" data-title="' + g.title + '" aria-label="' + g.title + 'のサンプル画像を拡大表示">'
+        + '<img src="' + g.img + '" alt="' + g.title + 'のサンプル画像" loading="lazy"></button>'
+        + '<div class="card-body">'
+        + '<h2><a href="' + g.href + '">' + g.title + '</a></h2>'
+        + '<p>' + g.desc + '</p>'
+        + '<div class="tags"><span class="tag season">' + g.season + '</span>'
+        + '<span class="tag category">' + g.category + '</span></div>'
+        + '<a class="open-btn" href="' + g.href + '">ガジェットを開く</a>'
+        + '</div></article>';
+    }).join("");
+    count.textContent = list.length + "件表示中";
+    empty.style.display = list.length ? "none" : "block";
+    document.querySelectorAll(".chip[data-kind]").forEach(function(btn){
+      var kind = btn.getAttribute("data-kind");
+      btn.classList.toggle("active", state[kind] === btn.getAttribute("data-value"));
+    });
+  }
+
+  function buildFilters(elId, kind, values){
+    var el = document.getElementById(elId);
+    values.forEach(function(v){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip";
+      btn.textContent = v;
+      btn.setAttribute("data-kind", kind);
+      btn.setAttribute("data-value", v);
+      btn.addEventListener("click", function(){
+        state[kind] = (state[kind] === v) ? null : v;
+        render();
+      });
+      el.appendChild(btn);
+    });
+  }
+  buildFilters("seasonFilters", "season", SEASONS);
+  buildFilters("categoryFilters", "category", CATEGORIES);
+
+  var search = document.getElementById("search");
+  search.addEventListener("input", function(){
+    state.query = search.value.trim();
+    render();
+  });
+
+  document.getElementById("showAll").addEventListener("click", function(){
+    state = {query:"", season:null, category:null};
+    search.value = "";
+    render();
+  });
+
+  var lightbox = document.getElementById("lightbox");
+  var lightboxImg = document.getElementById("lightboxImg");
+  var lightboxCaption = document.getElementById("lightboxCaption");
+
+  function openLightbox(src, title){
+    lightboxImg.src = src;
+    lightboxImg.alt = title + "のサンプル画像（拡大）";
+    lightboxCaption.textContent = title;
+    lightbox.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function closeLightbox(){
+    lightbox.classList.remove("open");
+    lightboxImg.src = "";
+    document.body.style.overflow = "";
+  }
+
+  grid.addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest("button.thumb") : null;
+    if(btn) openLightbox(btn.getAttribute("data-img"), btn.getAttribute("data-title"));
+  });
+  lightbox.addEventListener("click", function(){ closeLightbox(); });
+  document.getElementById("lightboxClose").addEventListener("click", function(e){
+    e.stopPropagation();
+    closeLightbox();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
