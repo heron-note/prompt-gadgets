@@ -50,6 +50,10 @@
         <button type="button" class="opt" data-value="寝室">寝室</button>
         <button type="button" class="opt" data-value="仕事部屋・書斎">仕事部屋・書斎</button>
         <button type="button" class="opt" data-value="キッチン">キッチン</button>
+        <button type="button" class="opt" data-value="玄関">玄関</button>
+        <button type="button" class="opt" data-value="子ども部屋">子ども部屋</button>
+        <button type="button" class="opt" data-value="洗面所・脱衣所">洗面所・脱衣所</button>
+        <button type="button" class="opt" data-value="クローゼット・押し入れ">クローゼット・押し入れ</button>
       </div></section>
     <section class="card"><h2 class="q-title">Q2 困りごと <span class="badge">複数選択可</span></h2>
       <div class="options" data-group="issues" data-multi="true">
@@ -57,19 +61,31 @@
         <button type="button" class="opt" data-value="収納が足りない">収納が足りない</button>
         <button type="button" class="opt" data-value="動線が悪い">動線が悪い</button>
         <button type="button" class="opt" data-value="見た目を整えたい">見た目を整えたい</button>
+        <button type="button" class="opt" data-value="掃除がしにくい">掃除がしにくい</button>
+        <button type="button" class="opt" data-value="探し物が多い">探し物が多い</button>
+        <button type="button" class="opt" data-value="家族と共有で散らかる">家族と共有で散らかる</button>
+        <button type="button" class="opt" data-value="季節物がかさばる">季節物がかさばる</button>
         <button type="button" class="opt" data-value="特になし">特になし</button>
       </div></section>
     <section class="card"><h2 class="q-title">Q3 予算 <span class="badge">1つ選択</span></h2>
       <div class="options" data-group="budget" data-multi="false">
         <button type="button" class="opt active" data-value="0円で工夫">0円で工夫</button>
+        <button type="button" class="opt" data-value="3千円以内">3千円以内</button>
         <button type="button" class="opt" data-value="5千円以内">5千円以内</button>
+        <button type="button" class="opt" data-value="5千円〜1万円">5千円〜1万円</button>
         <button type="button" class="opt" data-value="1〜3万円">1〜3万円</button>
+        <button type="button" class="opt" data-value="3〜5万円">3〜5万円</button>
+        <button type="button" class="opt" data-value="月々少しずつ買い足す">月々少しずつ買い足す</button>
         <button type="button" class="opt" data-value="しっかり投資">しっかり投資</button>
       </div></section>
     <section class="card"><h2 class="q-title">Q4 かけられる時間 <span class="badge">1つ選択</span></h2>
       <div class="options" data-group="time" data-multi="false">
+        <button type="button" class="opt" data-value="今日30分">今日30分</button>
         <button type="button" class="opt active" data-value="今日1時間">今日1時間</button>
+        <button type="button" class="opt" data-value="今日半日">今日半日</button>
         <button type="button" class="opt" data-value="週末半日">週末半日</button>
+        <button type="button" class="opt" data-value="週末まる1日">週末まる1日</button>
+        <button type="button" class="opt" data-value="連休にまとめて">連休にまとめて</button>
         <button type="button" class="opt" data-value="少しずつ数週間">少しずつ数週間</button>
       </div></section>
     <section class="card">
@@ -85,17 +101,29 @@
         "リビング": "家族や自分がくつろぐ空間として、床やテーブルに物が溜まらない状態を目指したいです。",
         "寝室": "リラックスして眠れるよう、視界に入る情報量と動線をすっきりさせたいです。",
         "仕事部屋・書斎": "集中しやすく、必要な書類や機材をすぐ取り出して戻せる環境を目指したいです。",
-        "キッチン": "調理から片付けまでの動線を短くし、清潔感と使いやすさを両立させたいです。"
+        "キッチン": "調理から片付けまでの動線を短くし、清潔感と使いやすさを両立させたいです。",
+        "玄関": "出入りがスムーズで、靴や傘・荷物が溜まらずすっきり見える玄関にしたいです。",
+        "子ども部屋": "子どもが自分で片付けやすく、遊ぶ・学ぶ・眠るの切り替えがしやすい部屋にしたいです。",
+        "洗面所・脱衣所": "朝の支度がスムーズで、タオルや洗剤・身だしなみ用品が取り出しやすい状態にしたいです。",
+        "クローゼット・押し入れ": "中身が見渡せて取り出しやすく、季節物や布団・衣類が無理なく収まる状態にしたいです。"
       };
       var budgetNotes = {
         "0円で工夫": "新規購入なし（家にある箱・袋・紙袋・レイアウト変更・使い方の見直しなど）",
+        "3千円以内": "3千円以内（100円ショップの小物を中心に、まずは小さく試す）",
         "5千円以内": "5千円以内（100円ショップや低価格帯のアイテムを厳選して活用）",
+        "5千円〜1万円": "5千円〜1万円（収納ケースや小物入れなど、効果の大きいものから導入）",
         "1〜3万円": "1〜3万円（定番の収納ケースやワゴン・ラックなどを効果的に導入）",
+        "3〜5万円": "3〜5万円（棚やチェストなど、家具レベルの収納も含めて検討）",
+        "月々少しずつ買い足す": "月々少しずつ買い足す（毎月少額ずつ、優先順位をつけて段階的に揃える）",
         "しっかり投資": "しっかり投資（長く使える家具や造り付けに近い収納システムも含めて検討）"
       };
       var timeNotes = {
+        "今日30分": "今日30分以内で終わる、最も効果の大きい一か所だけに絞って",
         "今日1時間": "今日1時間以内で確実に達成感が出る範囲に絞って",
+        "今日半日": "今日の半日（2〜3時間程度）で一部屋の土台を整える計画で",
         "週末半日": "週末の半日（3〜4時間程度）で一区切りつく計画で",
+        "週末まる1日": "週末まる1日（休憩を挟みながら）で大きな配置換えまで進める計画で",
+        "連休にまとめて": "連休にまとめて（数日に分けて、捨てる・分ける・置くを順に進める）計画で",
         "少しずつ数週間": "1日10〜15分ずつ、数週間かけて無理なく習慣化できる計画で"
       };
       var outputEl = document.getElementById("output");
