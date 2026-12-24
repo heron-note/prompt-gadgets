@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>初詣・正月三が日の過ごし方プラン｜プロンプト組み立てジェネレーター</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="初詣・正月三が日の過ごし方プラン">
+<meta property="og:description" content="誰と過ごすか選ぶだけ。三が日の過ごし方プランの相談プロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/017-hatsumode-sanganichi.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/017-hatsumode-sanganichi-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="初詣・正月三が日の過ごし方プラン">
+<meta name="twitter:description" content="誰と過ごすか選ぶだけ。三が日の過ごし方プランの相談プロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/017-hatsumode-sanganichi-v4.jpg">
+<style>
+:root {
+  --bg-washi: #f9f6f0; --bg-card: #ffffff; --bg-subtle: #f3ede2;
+  --ink-main: #2b2724; --ink-sub: #665e57;
+  --vermilion: #c83e37; --vermilion-dark: #a62f29; --vermilion-soft: #fdf2f1;
+  --gold: #b89146; --gold-light: #e6d6b5; --border: #e3dace;
+  --radius-lg: 16px; --radius-md: 10px; --radius-sm: 8px;
+  --shadow: 0 4px 18px rgba(43, 39, 36, 0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif;
+  background-color: var(--bg-washi);
+  background-image: radial-gradient(rgba(184, 145, 70, 0.09) 1px, transparent 1px), radial-gradient(rgba(200, 62, 55, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px; background-position: 0 0, 14px 14px;
+  color: var(--ink-main); line-height: 1.65; -webkit-font-smoothing: antialiased; padding-bottom: 48px;
+}
+.container { max-width: 820px; margin: 0 auto; padding: 20px 16px; }
+header {
+  text-align: center; padding: 28px 20px 24px; margin-bottom: 24px;
+  background: var(--bg-card); border: 1px solid var(--gold-light);
+  border-top: 5px solid var(--vermilion); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow); position: relative;
+}
+.badge-season {
+  display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em;
+  color: var(--vermilion); background: var(--vermilion-soft);
+  border: 1px solid rgba(200, 62, 55, 0.25); padding: 3px 12px; border-radius: 999px; margin-bottom: 10px;
+}
+header h1 {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", serif;
+  font-size: clamp(1.35rem, 4.2vw, 1.85rem); font-weight: 700; color: var(--ink-main);
+  letter-spacing: 0.04em; line-height: 1.4; margin-bottom: 10px;
+}
+header p { font-size: 0.92rem; color: var(--ink-sub); max-width: 600px; margin: 0 auto; }
+.question-card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 22px 20px; margin-bottom: 18px; box-shadow: var(--shadow);
+}
+.question-header {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px;
+  margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed var(--border);
+}
+.q-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--vermilion); color: #fff; font-weight: 700; font-size: 0.82rem;
+  padding: 2px 10px; border-radius: 6px; letter-spacing: 0.05em;
+}
+.q-title { font-size: 1.06rem; font-weight: 700; color: var(--ink-main); flex: 1; min-width: 180px; }
+.q-type {
+  font-size: 0.76rem; font-weight: 600; color: var(--gold); background: #faf5ea;
+  border: 1px solid var(--gold-light); padding: 2px 9px; border-radius: 999px;
+}
+.q-note { font-size: 0.82rem; color: var(--ink-sub); margin-top: -6px; margin-bottom: 12px; }
+.options-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.option-btn {
+  appearance: none; background: var(--bg-washi); border: 1.5px solid var(--border);
+  border-radius: var(--radius-md); padding: 12px 14px; text-align: left; font-family: inherit;
+  font-size: 0.93rem; font-weight: 500; color: var(--ink-main); cursor: pointer;
+  display: flex; align-items: center; gap: 10px; transition: all 0.16s ease;
+  min-height: 48px; line-height: 1.35; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.option-btn:hover { border-color: var(--gold); background: #fffdf9; }
+.option-btn:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+.option-indicator {
+  flex-shrink: 0; width: 18px; height: 18px; border: 1.8px solid #b5a99c; background: #fff;
+  display: inline-flex; align-items: center; justify-content: center; transition: all 0.16s ease;
+}
+.option-btn[data-mode="single"] .option-indicator { border-radius: 50%; }
+.option-btn[data-mode="multi"] .option-indicator { border-radius: 4px; }
+.option-btn.selected {
+  background: var(--vermilion-soft); border-color: var(--vermilion); color: var(--vermilion-dark);
+  font-weight: 700; box-shadow: 0 2px 8px rgba(200, 62, 55, 0.12);
+}
+.option-btn.selected .option-indicator { background: var(--vermilion); border-color: var(--vermilion); }
+.option-btn[data-mode="single"].selected .option-indicator::after {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff;
+}
+.option-btn[data-mode="multi"].selected .option-indicator::after {
+  content: ""; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+.option-btn.exclusive-opt { border-style: dashed; }
+.option-btn.exclusive-opt.selected { border-style: solid; }
+.output-card {
+  background: var(--bg-card); border: 2px solid var(--gold); border-radius: var(--radius-lg);
+  padding: 22px 20px; margin-top: 26px; box-shadow: 0 6px 24px rgba(184, 145, 70, 0.14);
+}
+.output-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.output-title {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", serif;
+  font-size: 1.15rem; font-weight: 700; color: var(--ink-main);
+  display: flex; align-items: center; gap: 8px;
+}
+.output-title::before { content: "◆"; color: var(--vermilion); font-size: 0.9rem; }
+.char-count { font-size: 0.8rem; color: var(--ink-sub); background: var(--bg-subtle); padding: 3px 10px; border-radius: 999px; }
+.output-desc { font-size: 0.85rem; color: var(--ink-sub); margin-bottom: 12px; }
+.prompt-textarea {
+  width: 100%; min-height: 310px; padding: 16px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-md); background: #fcfaf6; color: var(--ink-main);
+  font-family: inherit; font-size: 0.92rem; line-height: 1.75; resize: vertical;
+  transition: border-color 0.16s ease;
+}
+.prompt-textarea:focus { outline: none; border-color: var(--gold); background: #fff; }
+.actions-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.btn-primary {
+  flex: 1; min-width: 200px; appearance: none; border: none; border-radius: var(--radius-md);
+  background: var(--vermilion); color: #fff; font-family: inherit; font-size: 1rem; font-weight: 700;
+  padding: 14px 20px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; box-shadow: 0 3px 10px rgba(200, 62, 55, 0.28);
+  transition: background-color 0.16s ease, transform 0.1s ease;
+}
+.btn-primary:hover { background: var(--vermilion-dark); }
+.btn-primary:active { transform: translateY(1px); }
+.btn-primary.copied { background: #2f7d4e; box-shadow: 0 3px 10px rgba(47, 125, 78, 0.28); }
+.btn-secondary {
+  appearance: none; border: 1.5px solid var(--border); border-radius: var(--radius-md);
+  background: var(--bg-washi); color: var(--ink-main); font-family: inherit;
+  font-size: 0.9rem; font-weight: 600; padding: 14px 16px; cursor: pointer; transition: all 0.16s ease;
+}
+.btn-secondary:hover { border-color: var(--gold); background: #fff; }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+  background: var(--ink-main); color: #fff; font-size: 0.9rem; font-weight: 600;
+  padding: 10px 20px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  opacity: 0; pointer-events: none; transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 1000; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+footer { text-align: center; margin-top: 28px; font-size: 0.8rem; color: var(--ink-sub); }
+@media (max-width: 600px) {
+  .container { padding: 14px 12px; }
+  header { padding: 22px 14px 18px; margin-bottom: 16px; }
+  .question-card, .output-card { padding: 16px 14px; }
+  .options-grid { grid-template-columns: 1fr; gap: 8px; }
+  .option-btn { padding: 12px; font-size: 0.94rem; }
+  .actions-bar { flex-direction: column; }
+  .btn-primary, .btn-secondary { width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge-season">新春プラン相談ツール</div>
+    <h1>初詣・正月三が日の過ごし方プラン<br>プロンプト組み立てジェネレーター</h1>
+    <p>4つの質問を選ぶだけで、AIチャットにそのまま貼り付けて相談できる完成プロンプトを作成します。</p>
+  </header>
+  <main>
+    <section class="question-card" aria-labelledby="q1-heading">
+      <div class="question-header">
+        <span class="q-num">Q1</span>
+        <h2 id="q1-heading" class="q-title">誰と過ごしますか？</h2>
+        <span class="q-type">1つ選択</span>
+      </div>
+      <div id="q1-options" class="options-grid" role="radiogroup" aria-labelledby="q1-heading"></div>
+    </section>
+    <section class="question-card" aria-labelledby="q2-heading">
+      <div class="question-header">
+        <span class="q-num">Q2</span>
+        <h2 id="q2-heading" class="q-title">三が日にやりたいことは？</h2>
+        <span class="q-type">複数選択可</span>
+      </div>
+      <p class="q-note">気になるものをいくつでも選べます。</p>
+      <div id="q2-options" class="options-grid" role="group" aria-labelledby="q2-heading"></div>
+    </section>
+    <section class="question-card" aria-labelledby="q3-heading">
+      <div class="question-header">
+        <span class="q-num">Q3</span>
+        <h2 id="q3-heading" class="q-title">移動・外出の範囲はどのくらい？</h2>
+        <span class="q-type">1つ選択</span>
+      </div>
+      <div id="q3-options" class="options-grid" role="radiogroup" aria-labelledby="q3-heading"></div>
+    </section>
+    <section class="question-card" aria-labelledby="q4-heading">
+      <div class="question-header">
+        <span class="q-num">Q4</span>
+        <h2 id="q4-heading" class="q-title">心配ごと・気をつけたいことは？</h2>
+        <span class="q-type">複数選択可</span>
+      </div>
+      <p class="q-note">「特になし」を選ぶと他の項目は自動で解除されます。</p>
+      <div id="q4-options" class="options-grid" role="group" aria-labelledby="q4-heading"></div>
+    </section>
+    <section class="output-card" aria-labelledby="output-heading">
+      <div class="output-header">
+        <h2 id="output-heading" class="output-title">完成プロンプト</h2>
+        <span id="char-count" class="char-count">0文字</span>
+      </div>
+      <p class="output-desc">選択内容に合わせて自動生成されます。必要に応じてテキストを直接書き換えてからコピーできます。</p>
+      <textarea id="prompt-output" class="prompt-textarea" spellcheck="false" aria-label="生成されたプロンプト"></textarea>
+      <div class="actions-bar">
+        <button type="button" id="copy-btn" class="btn-primary"><span id="copy-btn-text">プロンプトをコピー</span></button>
+        <button type="button" id="reset-btn" class="btn-secondary">初期選択に戻す</button>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>※ 生成したプロンプトをAIチャットに貼り付けてご利用ください。</p>
+  </footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite">クリップボードにコピーしました</div>
+<script>
+(function () {
+  const DATA = {
+    q1: {
+      mode: "single",
+      options: [
+        "ひとり（自由なソロ正月）",
+        "パートナー・夫婦・恋人",
+        "子ども連れの家族",
+        "実家の家族・親族",
+        "三世代（祖父母・親・子）",
+        "友人・仲間グループ",
+        "ペットと一緒に過ごす",
+        "帰省せず自宅でゆったり（相手は未定）"
+      ],
+      initial: ["パートナー・夫婦・恋人"]
+    },
+    q2: {
+      mode: "multi",
+      options: [
+        "初詣・おみくじ",
+        "初日の出を見る",
+        "おせち・お雑煮を楽しむ",
+        "福袋・初売りショッピング",
+        "映画館・動画鑑賞",
+        "温泉・銭湯・サウナ",
+        "家でひたすらのんびり・寝正月",
+        "食べ歩き・正月グルメ巡り",
+        "親戚へのあいさつ・年始回り",
+        "書き初め・今年の目標づくり"
+      ],
+      initial: ["初詣・おみくじ", "おせち・お雑煮を楽しむ", "家でひたすらのんびり・寝正月"]
+    },
+    q3: {
+      mode: "single",
+      options: [
+        "自宅・徒歩圏内のみ",
+        "近所の神社や商店街（片道15分以内）",
+        "同じ市区町村・地元エリア内",
+        "電車・バスで日帰りお出かけ（片道1時間以内）",
+        "車・ドライブで日帰りお出かけ",
+        "有名な大社・人気スポットへ遠征",
+        "1泊〜2泊の近場旅行・温泉宿",
+        "実家への帰省先周辺で行動"
+      ],
+      initial: ["電車・バスで日帰りお出かけ（片道1時間以内）"]
+    },
+    q4: {
+      mode: "multi",
+      exclusiveValue: "特になし",
+      options: [
+        "人混み・参拝の長い待ち時間",
+        "屋外の寒さ・防寒対策",
+        "年末年始の出費・予算オーバー",
+        "移動疲れ・体力面の負担",
+        "交通渋滞・駐車場の確保",
+        "お店や施設の休業・短縮営業",
+        "子どもや高齢者のペース配分",
+        "正月太り・生活リズムの乱れ",
+        "特になし"
+      ],
+      initial: ["人混み・参拝の長い待ち時間", "屋外の寒さ・防寒対策"]
+    }
+  };
+  const state = {
+    q1: new Set(DATA.q1.initial),
+    q2: new Set(DATA.q2.initial),
+    q3: new Set(DATA.q3.initial),
+    q4: new Set(DATA.q4.initial)
+  };
+  const promptOutput = document.getElementById("prompt-output");
+  const charCount = document.getElementById("char-count");
+  const copyBtn = document.getElementById("copy-btn");
+  const copyBtnText = document.getElementById("copy-btn-text");
+  const resetBtn = document.getElementById("reset-btn");
+  const toast = document.getElementById("toast");
+  let toastTimer = null;
+  function renderQuestion(qKey) {
+    const config = DATA[qKey];
+    const container = document.getElementById(qKey + "-options");
+    container.innerHTML = "";
+    config.options.forEach(function (label) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn";
+      btn.dataset.mode = config.mode;
+      btn.dataset.value = label;
+      if (config.exclusiveValue && label === config.exclusiveValue) {
+        btn.classList.add("exclusive-opt");
+      }
+      const isSelected = state[qKey].has(label);
+      if (isSelected) {
+        btn.classList.add("selected");
+      }
+      btn.setAttribute("role", config.mode === "single" ? "radio" : "checkbox");
+      btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+      const indicator = document.createElement("span");
+      indicator.className = "option-indicator";
+      indicator.setAttribute("aria-hidden", "true");
+      const text = document.createElement("span");
+      text.textContent = label;
+      btn.appendChild(indicator);
+      btn.appendChild(text);
+      btn.addEventListener("click", function () {
+        handleSelect(qKey, label);
+      });
+      container.appendChild(btn);
+    });
+  }
+  function handleSelect(qKey, value) {
+    const config = DATA[qKey];
+    const selectedSet = state[qKey];
+    if (config.mode === "single") {
+      selectedSet.clear();
+      selectedSet.add(value);
+    } else {
+      const exclusive = config.exclusiveValue;
+      if (exclusive && value === exclusive) {
+        selectedSet.clear();
+        selectedSet.add(exclusive);
+      } else {
+        if (exclusive) {
+          selectedSet.delete(exclusive);
+        }
+        if (selectedSet.has(value)) {
+          selectedSet.delete(value);
+        } else {
+          selectedSet.add(value);
+        }
+        if (exclusive && selectedSet.size === 0) {
+          selectedSet.add(exclusive);
+        }
+      }
+    }
+    syncButtons(qKey);
+    updatePrompt();
+  }
+  function syncButtons(qKey) {
+    const container = document.getElementById(qKey + "-options");
+    const buttons = container.querySelectorAll(".option-btn");
+    buttons.forEach(function (btn) {
+      const isSelected = state[qKey].has(btn.dataset.value);
+      btn.classList.toggle("selected", isSelected);
+      btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+    });
+  }
+  function getOrderedSelection(qKey) {
+    return DATA[qKey].options.filter(function (opt) {
+      return state[qKey].has(opt);
+    });
+  }
+  function buildPrompt() {
+    const who = getOrderedSelection("q1")[0] || "未指定";
+    const wants = getOrderedSelection("q2");
+    const area = getOrderedSelection("q3")[0] || "未指定";
+    const worries = getOrderedSelection("q4");
+    const wantsText = wants.length > 0 ? wants.join("、") : "おまかせ（定番の正月らしい過ごし方）";
+    const worriesText = worries.length > 0 ? worries.join("、") : "特になし";
+    return [
+      "以下の条件をもとに、元日（1月1日）〜1月3日までの「初詣・正月三が日の過ごし方プラン」を提案してください。",
+      "",
+      "【条件】",
+      "・誰と過ごすか：" + who,
+      "・やりたいこと：" + wantsText,
+      "・移動・外出の範囲：" + area,
+      "・心配ごと・気をつけたいこと：" + worriesText,
+      "",
+      "【提案に含めてほしい内容】",
+      "1. 元日（1月1日）・1月2日・1月3日の3日間の過ごし方プラン（無理のない時間配分と流れ）",
+      "2. 混雑を避けるための具体的な工夫（参拝や外出の時間帯のずらし方、回り方のコツなど）",
+      "3. 条件や心配ごとに合わせた持ち物リスト・事前準備のポイント",
+      "",
+      "【注意点】",
+      "・特定の神社や商業施設などの固有情報、参拝時間・授与所の受付時間・営業時間・イベント開催有無などは断定せず、「お出かけ前に必ず各施設や神社の公式サイト・公式SNS等で最新情報を確認してください」という注意書きを必ず入れてください。",
+      "",
+      "【出力形式のお願い】",
+      "上記の「元日〜三が日の過ごし方プラン」「混雑を避ける工夫」「持ち物リスト」をわかりやすく整理し、スマホでも見やすい縦長4:5の画像レポートとして作成してください。",
+      "・文字は大きく読みやすいレイアウトにしてください。",
+      "・誤字や文字崩れがないように丁寧に出力してください。",
+      "・日付には曜日を書かないでください（例：「1月1日（元日）」「1月2日」「1月3日」のように表記し、曜日は入れない）。"
+    ].join("\n");
+  }
+  function updatePrompt() {
+    const text = buildPrompt();
+    promptOutput.value = text;
+    updateCharCount();
+  }
+  function updateCharCount() {
+    charCount.textContent = promptOutput.value.length + "文字";
+  }
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+    }
+    toastTimer = setTimeout(function () {
+      toast.classList.remove("show");
+    }, 2200);
+  }
+  function copyPrompt() {
+    const text = promptOutput.value;
+    function onSuccess() {
+      copyBtn.classList.add("copied");
+      copyBtnText.textContent = "コピーしました！";
+      showToast("プロンプトをコピーしました");
+      setTimeout(function () {
+        copyBtn.classList.remove("copied");
+        copyBtnText.textContent = "プロンプトをコピー";
+      }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(onSuccess).catch(function () {
+        fallbackCopy(text, onSuccess);
+      });
+    } else {
+      fallbackCopy(text, onSuccess);
+    }
+  }
+  function fallbackCopy(text, onSuccess) {
+    promptOutput.focus();
+    promptOutput.select();
+    try {
+      const ok = document.execCommand("copy");
+      if (ok) {
+        onSuccess();
+      } else {
+        showToast("コピーに失敗しました。手動で選択してコピーしてください");
+      }
+    } catch (err) {
+      showToast("コピーに失敗しました。手動で選択してコピーしてください");
+    }
+  }
+  function resetAll() {
+    ["q1", "q2", "q3", "q4"].forEach(function (qKey) {
+      state[qKey] = new Set(DATA[qKey].initial);
+      syncButtons(qKey);
+    });
+    updatePrompt();
+    showToast("初期選択に戻しました");
+  }
+  ["q1", "q2", "q3", "q4"].forEach(renderQuestion);
+  updatePrompt();
+  promptOutput.addEventListener("input", updateCharCount);
+  copyBtn.addEventListener("click", copyPrompt);
+  resetBtn.addEventListener("click", resetAll);
+})();
+</script>
+</body>
+</html>
