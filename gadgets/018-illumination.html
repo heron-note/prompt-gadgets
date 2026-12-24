@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>イルミネーション巡りプラン | プロンプト組み立てジェネレーター</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="イルミネーション巡りプラン">
+<meta property="og:description" content="誰と行くか選ぶだけ。イルミネーション巡りの相談プロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/018-illumination.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/018-illumination-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="イルミネーション巡りプラン">
+<meta name="twitter:description" content="誰と行くか選ぶだけ。イルミネーション巡りの相談プロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/018-illumination-v4.jpg">
+<style>
+  :root {
+    --bg-deep: #070b19; --bg-mid: #0e1630;
+    --bg-card: rgba(18, 28, 56, 0.78); --bg-card-hover: rgba(26, 39, 76, 0.9);
+    --border-subtle: rgba(246, 213, 142, 0.18); --border-active: #f6d58e;
+    --gold-light: #fff1cc; --gold-main: #f3c969; --amber-accent: #e89b3c;
+    --text-primary: #f4f6fb; --text-secondary: #b6c2dc; --text-muted: #8494b8;
+    --chip-bg: rgba(255, 255, 255, 0.05);
+    --chip-bg-selected: linear-gradient(135deg, rgba(243, 201, 105, 0.24), rgba(232, 155, 60, 0.16));
+    --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.42);
+    --shadow-glow: 0 0 18px rgba(243, 201, 105, 0.25);
+    --radius-lg: 20px; --radius-md: 14px; --radius-pill: 999px;
+    --transition: 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, "Yu Gothic", sans-serif;
+    background-color: var(--bg-deep);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(243, 201, 105, 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 85% 18%, rgba(232, 155, 60, 0.10) 0%, transparent 38%),
+      radial-gradient(circle at 50% 85%, rgba(90, 120, 220, 0.14) 0%, transparent 50%),
+      linear-gradient(180deg, var(--bg-mid) 0%, var(--bg-deep) 55%);
+    background-attachment: fixed;
+    color: var(--text-primary); line-height: 1.65; min-height: 100vh;
+    overflow-x: hidden; -webkit-font-smoothing: antialiased;
+  }
+  .bokeh-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .bokeh {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 225, 160, 0.85) 0%, rgba(243, 201, 105, 0.25) 45%, transparent 70%);
+    filter: blur(8px); opacity: 0.35;
+    animation: floatLight 14s ease-in-out infinite alternate;
+  }
+  .bokeh:nth-child(1) { width: 90px; height: 90px; top: 8%; left: 8%; }
+  .bokeh:nth-child(2) { width: 56px; height: 56px; top: 18%; right: 12%; animation-delay: -4s; }
+  .bokeh:nth-child(3) { width: 130px; height: 130px; top: 55%; left: -30px; animation-delay: -8s; }
+  .bokeh:nth-child(4) { width: 70px; height: 70px; bottom: 14%; right: 8%; animation-delay: -2s; }
+  .bokeh:nth-child(5) { width: 44px; height: 44px; top: 38%; right: 28%; animation-delay: -11s; }
+  @keyframes floatLight {
+    from { transform: translateY(0) scale(1); opacity: 0.25; }
+    to { transform: translateY(-26px) scale(1.08); opacity: 0.45; }
+  }
+  .container { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  .hero { text-align: center; margin-bottom: 28px; padding: 24px 16px 8px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+    border-radius: var(--radius-pill); background: rgba(243, 201, 105, 0.12);
+    border: 1px solid var(--border-subtle); color: var(--gold-light);
+    font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-size: clamp(1.7rem, 6vw, 2.6rem); line-height: 1.25; font-weight: 800;
+    letter-spacing: 0.02em; margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff7e0 0%, var(--gold-main) 55%, var(--amber-accent) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+  }
+  .lead { color: var(--text-secondary); font-size: 0.98rem; max-width: 560px; margin: 0 auto; }
+  .question-card {
+    background: var(--bg-card); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+    padding: 22px 20px; margin-bottom: 18px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .q-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+  .q-number {
+    flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.95rem; color: #2a1e05;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold-main));
+    box-shadow: var(--shadow-glow);
+  }
+  .q-title-wrap { flex: 1; min-width: 0; }
+  .q-title { font-size: 1.08rem; font-weight: 700; line-height: 1.4; }
+  .q-subtitle { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+  .q-badge {
+    flex-shrink: 0; font-size: 0.72rem; font-weight: 700; padding: 4px 10px;
+    border-radius: var(--radius-pill); border: 1px solid var(--border-subtle);
+    color: var(--gold-light); background: rgba(243, 201, 105, 0.10); white-space: nowrap;
+  }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    appearance: none; border: 1px solid rgba(255, 255, 255, 0.14);
+    background: var(--chip-bg); color: var(--text-secondary);
+    font: inherit; font-size: 0.92rem; font-weight: 600;
+    padding: 10px 16px; border-radius: var(--radius-pill); cursor: pointer;
+    transition: all var(--transition); display: inline-flex; align-items: center;
+    gap: 7px; min-height: 44px; -webkit-tap-highlight-color: transparent;
+  }
+  .chip:hover { border-color: rgba(246, 213, 142, 0.45); color: var(--text-primary); transform: translateY(-1px); }
+  .chip:active { transform: scale(0.97); }
+  .chip:focus-visible { outline: 2px solid var(--gold-main); outline-offset: 2px; }
+  .chip .chip-icon { font-size: 1rem; line-height: 1; }
+  .chip.selected {
+    background: var(--chip-bg-selected); border-color: var(--border-active);
+    color: var(--gold-light); box-shadow: var(--shadow-glow);
+  }
+  .chip.selected::after { content: "✓"; font-size: 0.85rem; font-weight: 800; color: var(--gold-main); }
+  .output-card {
+    background: linear-gradient(180deg, rgba(26, 39, 76, 0.92), rgba(14, 22, 48, 0.95));
+    border: 1px solid rgba(246, 213, 142, 0.35); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card), var(--shadow-glow); padding: 22px 20px; margin-top: 26px;
+  }
+  .output-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .output-title { font-size: 1.08rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .char-count { font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .prompt-output {
+    width: 100%; min-height: 300px; resize: vertical; border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(5, 8, 20, 0.72);
+    color: var(--text-primary); font: inherit; font-size: 0.95rem; line-height: 1.75;
+    padding: 16px; margin-bottom: 16px;
+  }
+  .prompt-output:focus { outline: 2px solid rgba(243, 201, 105, 0.55); outline-offset: 1px; }
+  .copy-btn {
+    width: 100%; appearance: none; border: none; cursor: pointer; font: inherit;
+    font-size: 1.02rem; font-weight: 800; letter-spacing: 0.03em; color: #2a1e05;
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-main) 55%, var(--amber-accent) 100%);
+    padding: 16px 20px; border-radius: var(--radius-pill);
+    box-shadow: 0 10px 24px rgba(232, 155, 60, 0.35);
+    transition: all var(--transition); display: flex; align-items: center;
+    justify-content: center; gap: 8px; min-height: 54px; -webkit-tap-highlight-color: transparent;
+  }
+  .copy-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  .copy-btn:active { transform: scale(0.98); }
+  .copy-btn:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+  .copy-btn.copied { background: linear-gradient(135deg, #d9f7d4, #8fd694); color: #123d18; }
+  .copy-status { text-align: center; font-size: 0.88rem; color: var(--text-secondary); min-height: 1.5em; margin-top: 10px; }
+  .footer-note { text-align: center; font-size: 0.82rem; color: var(--text-muted); margin-top: 22px; line-height: 1.7; }
+  @media (max-width: 560px) {
+    .container { padding: 20px 12px 48px; }
+    .question-card, .output-card { padding: 18px 14px; }
+    .chip { font-size: 0.88rem; padding: 9px 13px; }
+    .prompt-output { min-height: 340px; font-size: 0.92rem; }
+    .q-badge { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bokeh { animation: none; }
+    html { scroll-behavior: auto; }
+    .chip, .copy-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="bokeh-layer" aria-hidden="true">
+    <span class="bokeh"></span>
+    <span class="bokeh"></span>
+    <span class="bokeh"></span>
+    <span class="bokeh"></span>
+    <span class="bokeh"></span>
+  </div>
+
+  <main class="container">
+    <header class="hero">
+      <div class="hero-badge">✦ WINTER LIGHTS GUIDE</div>
+      <h1>イルミネーション巡りプラン</h1>
+      <p class="lead">4つの質問に答えるだけで、AIチャットにそのまま貼れる相談プロンプトが完成します。気になる選択肢を選んで、コピーして相談してみましょう。</p>
+    </header>
+
+    <div id="questions"></div>
+
+    <section class="output-card" aria-labelledby="outputTitle">
+      <div class="output-header">
+        <h2 class="output-title" id="outputTitle">✨ 完成プロンプト</h2>
+        <span class="char-count" id="charCount"></span>
+      </div>
+      <textarea class="prompt-output" id="promptOutput" readonly aria-label="完成プロンプト"></textarea>
+      <button type="button" class="copy-btn" id="copyBtn">📋 プロンプトをコピーする</button>
+      <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <p class="footer-note">※開催期間・点灯時間・料金などは変更される場合があります。<br>お出かけ前に、必ず公式サイトや最新案内でご確認ください。</p>
+  </main>
+
+<script>
+(function () {
+  "use strict";
+
+  const QUESTIONS = [
+    {
+      id: "q1", number: "Q1", title: "誰と行きますか？",
+      subtitle: "一緒に行く相手に合わせて、巡り方の提案が変わります",
+      type: "single", badge: "1つ選択",
+      options: [
+        { id: "partner", icon: "💑", label: "恋人・パートナー" },
+        { id: "friends", icon: "👯", label: "友達同士" },
+        { id: "family_kids", icon: "👨‍👩‍👧", label: "家族（子ども連れ）" },
+        { id: "parents", icon: "👵", label: "親・祖父母と" },
+        { id: "solo", icon: "🚶", label: "ひとりでゆっくり" },
+        { id: "group", icon: "🎉", label: "大人数・グループ" },
+        { id: "date_first", icon: "💐", label: "気になる人と（初デート）" },
+        { id: "pet", icon: "🐶", label: "ペットと一緒に" }
+      ]
+    },
+    {
+      id: "q2", number: "Q2", title: "どんな雰囲気を楽しみたいですか？",
+      subtitle: "当てはまるものをいくつでも選べます",
+      type: "multi", badge: "複数選択OK",
+      options: [
+        { id: "romantic", icon: "💖", label: "ロマンチック" },
+        { id: "photo", icon: "📸", label: "写真映え" },
+        { id: "food", icon: "🍢", label: "屋台や食事も楽しみたい" },
+        { id: "shopping", icon: "🛍️", label: "買い物のついでに" },
+        { id: "quiet", icon: "🌙", label: "静かで落ち着いた場所" },
+        { id: "spectacular", icon: "🎆", label: "迫力・スケール重視" },
+        { id: "christmas", icon: "🎄", label: "クリスマス気分満喫" },
+        { id: "local", icon: "🏮", label: "地元らしい穴場" },
+        { id: "kids_fun", icon: "🎠", label: "子どもが喜ぶ仕掛け" }
+      ]
+    },
+    {
+      id: "q3", number: "Q3", title: "移動手段と、巡る範囲は？",
+      subtitle: "無理のないペースで巡れるよう調整します",
+      type: "single", badge: "1つ選択",
+      options: [
+        { id: "train_walk", icon: "🚃", label: "電車＋徒歩（駅周辺中心）" },
+        { id: "car", icon: "🚗", label: "車で広範囲に" },
+        { id: "walk_only", icon: "👟", label: "徒歩のみ（近場をじっくり）" },
+        { id: "bus_taxi", icon: "🚌", label: "バス・タクシー活用" },
+        { id: "bicycle", icon: "🚲", label: "自転車で巡る" },
+        { id: "half_day", icon: "🕐", label: "半日で数か所" },
+        { id: "full_evening", icon: "🌃", label: "夕方から夜までたっぷり" },
+        { id: "one_spot", icon: "📍", label: "1か所をじっくり満喫" }
+      ]
+    },
+    {
+      id: "q4", number: "Q4", title: "心配ごと・配慮してほしい点は？",
+      subtitle: "当てはまるものをいくつでも選べます（「特になし」は単独選択）",
+      type: "multi", badge: "複数選択OK",
+      options: [
+        { id: "cold", icon: "🧣", label: "寒さ対策" },
+        { id: "crowd", icon: "👥", label: "混雑回避" },
+        { id: "budget", icon: "💰", label: "予算を抑えたい" },
+        { id: "return_time", icon: "⏰", label: "帰りの時間（終電など）" },
+        { id: "walking", icon: "🦶", label: "歩き疲れ・体力" },
+        { id: "rain", icon: "☔", label: "雨・雪の日の備え" },
+        { id: "toilet_rest", icon: "☕", label: "トイレ・休憩場所" },
+        { id: "parking", icon: "🅿️", label: "駐車場・渋滞" },
+        { id: "none", icon: "😊", label: "特になし", exclusive: true }
+      ]
+    }
+  ];
+
+  const state = {
+    q1: ["partner"],
+    q2: ["romantic", "photo"],
+    q3: ["train_walk"],
+    q4: ["cold", "crowd"]
+  };
+
+  const questionsEl = document.getElementById("questions");
+  const promptOutput = document.getElementById("promptOutput");
+  const charCountEl = document.getElementById("charCount");
+  const copyBtn = document.getElementById("copyBtn");
+  const copyStatus = document.getElementById("copyStatus");
+  const DEFAULT_COPY_LABEL = "📋 プロンプトをコピーする";
+  let copyResetTimer = null;
+
+  function labelOf(questionId, optionId) {
+    const q = QUESTIONS.find(function (item) { return item.id === questionId; });
+    if (!q) return optionId;
+    const opt = q.options.find(function (item) { return item.id === optionId; });
+    return opt ? opt.label : optionId;
+  }
+
+  function labelsOf(questionId) {
+    return state[questionId].map(function (optionId) {
+      return labelOf(questionId, optionId);
+    });
+  }
+
+  function renderQuestions() {
+    questionsEl.innerHTML = "";
+
+    QUESTIONS.forEach(function (q) {
+      const card = document.createElement("section");
+      card.className = "question-card";
+      card.setAttribute("aria-labelledby", q.id + "-title");
+
+      const header = document.createElement("div");
+      header.className = "q-header";
+
+      const number = document.createElement("div");
+      number.className = "q-number";
+      number.textContent = q.number.replace("Q", "");
+      number.setAttribute("aria-hidden", "true");
+
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "q-title-wrap";
+
+      const title = document.createElement("h2");
+      title.className = "q-title";
+      title.id = q.id + "-title";
+      title.textContent = q.number + " " + q.title;
+
+      const subtitle = document.createElement("p");
+      subtitle.className = "q-subtitle";
+      subtitle.textContent = q.subtitle;
+
+      titleWrap.appendChild(title);
+      titleWrap.appendChild(subtitle);
+
+      const badge = document.createElement("span");
+      badge.className = "q-badge";
+      badge.textContent = q.badge;
+
+      header.appendChild(number);
+      header.appendChild(titleWrap);
+      header.appendChild(badge);
+      card.appendChild(header);
+
+      const group = document.createElement("div");
+      group.className = "chip-group";
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", q.title);
+
+      q.options.forEach(function (opt) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        const isSelected = state[q.id].includes(opt.id);
+        if (isSelected) chip.classList.add("selected");
+        chip.setAttribute("aria-pressed", String(isSelected));
+
+        const icon = document.createElement("span");
+        icon.className = "chip-icon";
+        icon.textContent = opt.icon;
+        icon.setAttribute("aria-hidden", "true");
+
+        const text = document.createElement("span");
+        text.textContent = opt.label;
+
+        chip.appendChild(icon);
+        chip.appendChild(text);
+        chip.addEventListener("click", function () {
+          toggleOption(q, opt);
+        });
+        group.appendChild(chip);
+      });
+
+      card.appendChild(group);
+      questionsEl.appendChild(card);
+    });
+  }
+
+  function toggleOption(question, option) {
+    const selected = state[question.id];
+
+    if (question.type === "single") {
+      state[question.id] = [option.id];
+    } else if (option.exclusive) {
+      state[question.id] = selected.includes(option.id) ? [] : [option.id];
+    } else {
+      const withoutExclusive = selected.filter(function (id) {
+        const found = question.options.find(function (item) { return item.id === id; });
+        return !(found && found.exclusive);
+      });
+      state[question.id] = withoutExclusive.includes(option.id)
+        ? withoutExclusive.filter(function (id) { return id !== option.id; })
+        : withoutExclusive.concat(option.id);
+    }
+
+    renderQuestions();
+    updatePrompt();
+  }
+
+  function buildPrompt() {
+    const who = state.q1[0] ? labelOf("q1", state.q1[0]) : "未指定";
+    const moods = state.q2.length > 0
+      ? labelsOf("q2").join("、")
+      : "特におまかせ（バランスよく）";
+    const move = state.q3[0] ? labelOf("q3", state.q3[0]) : "未指定";
+    const concerns = state.q4.length > 0
+      ? labelsOf("q4").join("、")
+      : "特になし";
+
+    const lines = [
+      "以下の条件に合った「イルミネーション巡りプラン」を提案してください。",
+      "",
+      "【希望条件】",
+      "・誰と行くか：" + who,
+      "・雰囲気の希望：" + moods,
+      "・移動手段・範囲：" + move,
+      "・心配ごと・配慮してほしい点：" + concerns,
+      "",
+      "【提案に含めてほしい内容】",
+      "1. 上記の条件と心配ごとに寄り添った、無理のないイルミネーション巡りプランの考え方とおすすめモデルコース",
+      "2. 時間帯ごとの楽しみ方（点灯前〜点灯後〜帰路までの流れや休憩の取り方）",
+      "",
+      "【注意事項】",
+      "※各スポットの開催期間や点灯時間、入場ルール・料金・混雑状況などは変更される可能性があるため断定せず、必ず公式サイトや最新案内で事前確認するよう促す一文を入れてください。",
+      "",
+      "【出力形式のお願い】",
+      "最後に、以下の3点をわかりやすく整理した「縦長4:5の画像レポート」を作成して出力してください。",
+      "・巡り方の順序の考え方",
+      "・防寒と持ち物",
+      "・写真のコツ",
+      "※画像レポート内の文字は大きく読みやすく、誤字のない視認性の高いレイアウトで仕上げてください。"
+    ];
+
+    return lines.join("\n");
+  }
+
+  function updatePrompt() {
+    const text = buildPrompt();
+    promptOutput.value = text;
+    charCountEl.textContent = text.length + "文字";
+  }
+
+  async function copyPrompt() {
+    const text = promptOutput.value;
+    let succeeded = false;
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        succeeded = true;
+      } else {
+        throw new Error("Clipboard API unavailable");
+      }
+    } catch (err) {
+      promptOutput.focus();
+      promptOutput.select();
+      promptOutput.setSelectionRange(0, text.length);
+      try {
+        succeeded = document.execCommand("copy");
+      } catch (fallbackErr) {
+        succeeded = false;
+      }
+    }
+
+    if (succeeded) {
+      copyBtn.textContent = "✅ コピーしました！";
+      copyBtn.classList.add("copied");
+      copyStatus.textContent = "AIチャットに貼り付けて、そのまま相談できます。";
+    } else {
+      copyBtn.textContent = "⚠️ コピーできませんでした";
+      copyStatus.textContent = "テキストエリアを選択済みです。長押し（またはCtrl+C）でコピーしてください。";
+    }
+
+    if (copyResetTimer) clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(function () {
+      copyBtn.textContent = DEFAULT_COPY_LABEL;
+      copyBtn.classList.remove("copied");
+      copyStatus.textContent = "";
+    }, 2600);
+  }
+
+  copyBtn.addEventListener("click", copyPrompt);
+  promptOutput.addEventListener("click", function () {
+    promptOutput.select();
+  });
+
+  renderQuestions();
+  updatePrompt();
+})();
+</script>
+</body>
+</html>
