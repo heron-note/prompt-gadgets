@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>セールの買い回り計画 プロンプトジェネレーター</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="セールの買い回り計画">
+<meta property="og:description" content="買いたいものと予算を選ぶだけ。買い回りの優先順位と予算配分の相談プロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/016-sale-kaimawari.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/016-sale-kaimawari-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="セールの買い回り計画">
+<meta name="twitter:description" content="買いたいものと予算を選ぶだけ。買い回りの優先順位と予算配分の相談プロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/016-sale-kaimawari-v4.jpg">
+<meta name="description" content="セールで何を買うか迷わないための、AI相談用プロンプト組み立てジェネレーター">
+<style>
+:root{
+  --bg-page:#f4f6f8; --bg-card:#ffffff; --bg-subtle:#f8fafc; --bg-soft:#f8fafc;
+  --text-main:#172033; --text-sub:#475569; --text-muted:#64748b;
+  --border-color:#e2e8f0; --border-hover:#cbd5e1; --line:#e2e8f0;
+  --accent:#0f766e; --accent-dark:#115e59; --accent-soft:#ccfbf1; --accent-soft-2:#f0fdfa;
+  --accent-border:#5eead4; --accent-ring:rgba(20,184,166,.35);
+  --warm:#f97316; --warm-dark:#c2410c; --warm-soft:#ffedd5;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05); --shadow-md:0 8px 24px rgba(15,23,42,.08);
+  --shadow-lg:0 10px 25px rgba(15,23,42,.1);
+  --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-pill:9999px;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:var(--font-sans);color:var(--text-main);line-height:1.65;
+  background:radial-gradient(circle at top left,rgba(20,184,166,.16),transparent 34rem),
+             radial-gradient(circle at top right,rgba(249,115,22,.14),transparent 30rem),var(--bg-page)}
+button,textarea{font:inherit} button{cursor:pointer}
+:focus-visible{outline:3px solid rgba(20,184,166,.45);outline-offset:2px}
+.app-header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(226,232,240,.9)}
+.header-inner{max-width:1160px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-icon{width:38px;height:38px;border-radius:var(--radius-md);background:linear-gradient(135deg,var(--accent),#0d9488);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(15,118,110,.25)}
+.brand-title{margin:0;font-size:1.05rem;font-weight:700;line-height:1.3}
+.brand-subtitle{margin:2px 0 0;font-size:.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-reset{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:.85rem;font-weight:600;color:var(--text-muted);background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:var(--radius-pill);transition:all .18s ease;flex-shrink:0;min-height:38px}
+.btn-reset:hover{color:var(--text-main);border-color:var(--border-hover);background:#fff}
+.btn-reset:active{transform:scale(.97)}
+.container{max-width:1160px;margin:0 auto;padding:20px 16px 48px}
+.summary-bar{position:sticky;top:68px;z-index:15;margin-bottom:20px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border:1px solid var(--border-color);border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--shadow-md)}
+.summary-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.summary-title{font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.summary-title svg{color:var(--accent)}
+.summary-jump-btn{font-size:.82rem;font-weight:600;color:var(--accent);text-decoration:none;padding:4px 10px;border-radius:var(--radius-pill);background:var(--accent-soft);transition:background .15s ease}
+.summary-jump-btn:hover{background:#99f6e4}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.summary-item{background:var(--bg-subtle);border-radius:var(--radius-sm);padding:8px 12px;border:1px solid #edf2f7}
+.summary-label{font-size:.72rem;font-weight:700;color:var(--text-muted);margin-bottom:2px}
+.summary-value{font-size:.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.workspace{display:grid;grid-template-columns:1fr;gap:24px;align-items:start}
+@media(min-width:920px){
+  .workspace{grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr)}
+  .summary-jump-btn{display:none}
+  .output-col{position:sticky;top:190px}
+}
+.questions-col{display:flex;flex-direction:column;gap:18px}
+.q-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm)}
+.q-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.q-title-wrap{display:flex;align-items:center;gap:10px}
+.q-badge-num{display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;font-size:.78rem;font-weight:800;color:#fff;background:var(--accent);border-radius:var(--radius-pill);letter-spacing:.03em}
+.q-title{margin:0;font-size:1.05rem;font-weight:700}
+.q-type-tag{font-size:.75rem;font-weight:600;padding:3px 10px;border-radius:var(--radius-pill);background:var(--bg-subtle);color:var(--text-muted);border:1px solid var(--border-color)}
+.q-type-tag.multi{background:var(--warm-soft);color:var(--warm-dark);border-color:#fed7aa}
+.q-desc{margin:0 0 14px;font-size:.82rem;color:var(--text-muted)}
+.options-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:520px){.options-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.option-btn{position:relative;display:flex;align-items:flex-start;gap:10px;width:100%;min-height:50px;padding:12px 14px;text-align:left;font-size:.9rem;font-weight:500;line-height:1.4;color:var(--text-main);background:#fff;border:1.5px solid var(--border-color);border-radius:var(--radius-md);transition:all .16s ease;-webkit-tap-highlight-color:transparent}
+.option-btn:hover{border-color:var(--accent-border);background:#fafefe}
+.option-btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring)}
+.option-btn.selected{background:var(--accent-soft-2);border-color:var(--accent);color:#0f514b;font-weight:700;box-shadow:0 2px 6px rgba(15,118,110,.1)}
+.option-btn.exclusive.selected{background:#f1f5f9;border-color:#64748b;color:#334155;box-shadow:none}
+.opt-indicator{width:20px;height:20px;margin-top:1px;flex-shrink:0;border:2px solid #cbd5e1;background:#fff;display:flex;align-items:center;justify-content:center;transition:all .16s ease;color:#fff}
+.option-btn[data-type="multi"] .opt-indicator{border-radius:6px}
+.option-btn[data-type="single"] .opt-indicator{border-radius:50%}
+.option-btn.selected .opt-indicator{border-color:var(--accent);background:var(--accent)}
+.option-btn.exclusive.selected .opt-indicator{border-color:#64748b;background:#64748b}
+.opt-check-svg{width:12px;height:12px;opacity:0;transform:scale(.6);transition:all .15s ease}
+.option-btn.selected .opt-check-svg{opacity:1;transform:scale(1)}
+.opt-label{flex:1}
+.output-col{display:flex;flex-direction:column;gap:16px}
+.prompt-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-md)}
+.prompt-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.prompt-title{margin:0;font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.prompt-title svg{color:var(--accent)}
+.char-count{font-size:.78rem;color:var(--text-muted);background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:var(--radius-pill);padding:3px 10px;white-space:nowrap}
+.prompt-textarea{width:100%;min-height:320px;resize:vertical;padding:14px;font-size:.9rem;line-height:1.7;color:var(--text-main);background:#fbfdff;border:1.5px solid var(--border-color);border-radius:var(--radius-md)}
+.prompt-textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.btn-copy{margin-top:14px;width:100%;min-height:52px;border:none;border-radius:var(--radius-md);background:linear-gradient(135deg,var(--accent),#0d9488);color:#fff;font-size:1rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px rgba(15,118,110,.3);transition:all .18s ease}
+.btn-copy:hover{filter:brightness(1.05)} .btn-copy:active{transform:scale(.98)}
+.btn-copy.copied{background:linear-gradient(135deg,#15803d,#16a34a)}
+.steps-card,.notice-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);padding:18px 20px;box-shadow:var(--shadow-sm)}
+.steps-title{margin:0 0 10px;font-size:.95rem;font-weight:700}
+.steps-list{margin:0;padding-left:1.3em;font-size:.88rem;color:var(--text-sub)}
+.steps-list li{margin:6px 0}
+.notice-card{background:#fffbeb;border-color:#fde68a;font-size:.85rem;color:#92400e}
+.notice-card p{margin:0}
+.app-footer{max-width:1160px;margin:0 auto;padding:0 16px 36px;text-align:center;font-size:.8rem;color:var(--text-muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);z-index:50;background:#172033;color:#fff;font-size:.9rem;font-weight:600;padding:12px 20px;border-radius:var(--radius-pill);box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:all .25s ease;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:640px){
+  .brand-subtitle{display:none}
+  .summary-bar{top:64px}
+  .summary-grid{grid-template-columns:1fr 1fr}
+  .q-card,.prompt-card{padding:16px}
+  .prompt-textarea{min-height:260px}
+}
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">セールの買い回り計画</h1>
+        <p class="brand-subtitle">AI相談用プロンプト組み立てジェネレーター</p>
+      </div>
+    </div>
+    <button type="button" class="btn-reset" id="resetBtn" aria-label="初期選択にリセット">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      リセット
+    </button>
+  </div>
+</header>
+
+<main class="container">
+  <section class="summary-bar" aria-label="現在の選択サマリー">
+    <div class="summary-header">
+      <div class="summary-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        現在の選択
+      </div>
+      <a href="#outputSection" class="summary-jump-btn">プロンプトを見る ↓</a>
+    </div>
+    <div class="summary-grid" id="summaryGrid"></div>
+  </section>
+
+  <div class="workspace">
+    <div class="questions-col" id="questionsContainer"></div>
+
+    <aside class="output-col" id="outputSection" aria-label="完成プロンプト">
+      <section class="prompt-card">
+        <div class="prompt-header">
+          <h2 class="prompt-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            完成プロンプト
+          </h2>
+          <span class="char-count" id="charCount">0文字</span>
+        </div>
+        <textarea class="prompt-textarea" id="promptOutput" readonly aria-label="生成された相談プロンプト"></textarea>
+        <button type="button" class="btn-copy" id="copyBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="copyBtnText">プロンプトをコピー</span>
+        </button>
+      </section>
+
+      <section class="steps-card">
+        <h3 class="steps-title">使い方</h3>
+        <ol class="steps-list">
+          <li>Q1〜Q4の選択肢をタップして、自分の状況に合わせます。</li>
+          <li>「プロンプトをコピー」ボタンを押します。</li>
+          <li>AIチャットに貼り付けて送信すると、買い回り計画の画像レポートを依頼できます。</li>
+        </ol>
+      </section>
+
+      <section class="notice-card">
+        <p>※ 価格・在庫・セール期間・ポイント条件は変わることがあります。購入前には必ず公式ページで最新情報を確認してください。</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="app-footer">
+  <p>セールの買い回り計画 プロンプトジェネレーター</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const QUESTIONS = [
+    {
+      id: 'q1', number: 'Q1', title: '買いたいもの', type: 'multi',
+      typeLabel: '複数選択OK',
+      description: 'セールで検討したいカテゴリを選んでください（複数可）',
+      summaryLabel: '買いたいもの',
+      options: [
+        '日用品・消耗品のストック',
+        '食品・飲料・お米などのまとめ買い',
+        '家電・ガジェット・PC周辺機器',
+        '衣類・靴・バッグ・ファッション小物',
+        '美容・スキンケア・ヘアケア用品',
+        '趣味用品・本・ゲーム・推し活グッズ',
+        '家族・友人へのギフト・贈り物',
+        '特になし（お得なものがあれば検討）'
+      ],
+      exclusiveOption: '特になし（お得なものがあれば検討）',
+      defaultSelected: ['日用品・消耗品のストック', '食品・飲料・お米などのまとめ買い']
+    },
+    {
+      id: 'q2', number: 'Q2', title: '予算感', type: 'single',
+      typeLabel: '1つ選択',
+      description: '今回のセール全体で使ってもよい予算のイメージを選んでください',
+      summaryLabel: '予算感',
+      options: [
+        '3,000円以内に抑えたい',
+        '5,000円前後まで',
+        '1万円前後まで',
+        '2万円前後まで',
+        '3万円前後まで',
+        '5万円前後まで',
+        '10万円前後まで（大きな買い物を含む）',
+        '予算は決めず、本当にお得なものだけ'
+      ],
+      defaultSelected: ['1万円前後まで']
+    },
+    {
+      id: 'q3', number: 'Q3', title: '買い方の希望', type: 'single',
+      typeLabel: '1つ選択',
+      description: '買い回りでいちばん重視したいスタイルを選んでください',
+      summaryLabel: '買い方の希望',
+      options: [
+        '必要なものだけを厳選して買う',
+        '消耗品をまとめ買いして手間を減らす',
+        'ポイント還元を最大化したい',
+        '割引率の高いものを優先したい',
+        '送料無料・クーポン条件をうまく使いたい',
+        '店舗・ブランドを回って特典を集めたい',
+        '時間をかけず短時間で決めたい',
+        'じっくり比較して納得して買いたい'
+      ],
+      defaultSelected: ['必要なものだけを厳選して買う']
+    },
+    {
+      id: 'q4', number: 'Q4', title: '困りごと・心配', type: 'multi',
+      typeLabel: '複数選択OK',
+      description: '買い回りで不安なこと・面倒なことを選んでください（複数可）',
+      summaryLabel: '困りごと・心配',
+      options: [
+        'つい買いすぎて予算オーバーしそう',
+        '在庫や売り切れのタイミングが分からない',
+        '価格・スペックの比較が面倒',
+        '本当に安いのか判断できない',
+        'クーポンやポイント条件が複雑',
+        '置き場所・保管スペースが心配',
+        '賞味期限・使い切れるか心配',
+        '特になし'
+      ],
+      exclusiveOption: '特になし',
+      defaultSelected: ['つい買いすぎて予算オーバーしそう', '本当に安いのか判断できない']
+    }
+  ];
+
+  const state = {};
+  function initDefaultState() {
+    QUESTIONS.forEach(q => { state[q.id] = new Set(q.defaultSelected); });
+  }
+
+  const questionsContainer = document.getElementById('questionsContainer');
+  const summaryGrid = document.getElementById('summaryGrid');
+  const promptOutput = document.getElementById('promptOutput');
+  const charCount = document.getElementById('charCount');
+  const copyBtn = document.getElementById('copyBtn');
+  const copyBtnText = document.getElementById('copyBtnText');
+  const resetBtn = document.getElementById('resetBtn');
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
+  let copyResetTimer = null;
+
+  const checkSvg = '<svg class="opt-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  function renderQuestions() {
+    questionsContainer.innerHTML = '';
+    QUESTIONS.forEach(q => {
+      const card = document.createElement('section');
+      card.className = 'q-card';
+      card.setAttribute('aria-labelledby', q.id + '-title');
+
+      const header = document.createElement('div');
+      header.className = 'q-header';
+      header.innerHTML =
+        '<div class="q-title-wrap">' +
+          '<span class="q-badge-num">' + q.number + '</span>' +
+          '<h2 class="q-title" id="' + q.id + '-title">' + q.title + '</h2>' +
+        '</div>' +
+        '<span class="q-type-tag' + (q.type === 'multi' ? ' multi' : '') + '">' + q.typeLabel + '</span>';
+      card.appendChild(header);
+
+      const desc = document.createElement('p');
+      desc.className = 'q-desc';
+      desc.textContent = q.description;
+      card.appendChild(desc);
+
+      const grid = document.createElement('div');
+      grid.className = 'options-grid';
+      grid.setAttribute('role', 'group');
+      grid.setAttribute('aria-label', q.title + 'の選択肢');
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn' + (q.exclusiveOption === opt ? ' exclusive' : '');
+        btn.dataset.qid = q.id;
+        btn.dataset.option = opt;
+        btn.dataset.type = q.type;
+        btn.innerHTML = '<span class="opt-indicator" aria-hidden="true">' + checkSvg + '</span>' +
+                        '<span class="opt-label">' + opt + '</span>';
+        btn.addEventListener('click', () => handleOptionClick(q, opt));
+        grid.appendChild(btn);
+      });
+
+      card.appendChild(grid);
+      questionsContainer.appendChild(card);
+    });
+  }
+
+  function handleOptionClick(question, option) {
+    const selected = state[question.id];
+    if (question.type === 'single') {
+      selected.clear();
+      selected.add(option);
+    } else {
+      if (question.exclusiveOption && option === question.exclusiveOption) {
+        if (selected.has(option)) {
+          selected.delete(option);
+        } else {
+          selected.clear();
+          selected.add(option);
+        }
+      } else {
+        if (question.exclusiveOption) selected.delete(question.exclusiveOption);
+        if (selected.has(option)) selected.delete(option);
+        else selected.add(option);
+      }
+    }
+    updateUI();
+  }
+
+  function formatSelected(qid) {
+    const q = QUESTIONS.find(item => item.id === qid);
+    const values = q.options.filter(opt => state[qid].has(opt));
+    return values.length ? values.join('、') : '（未選択）';
+  }
+
+  function generatePrompt() {
+    const q1Text = formatSelected('q1');
+    const q2Text = formatSelected('q2');
+    const q3Text = formatSelected('q3');
+    const q4Text = formatSelected('q4');
+
+    return [
+      'セールの買い回り計画を一緒に立ててください。',
+      '',
+      '【私の状況】',
+      '・買いたいもの：' + q1Text,
+      '・予算感：' + q2Text,
+      '・買い方の希望：' + q3Text,
+      '・困りごと・心配：' + q4Text,
+      '',
+      '【お願いしたいこと】',
+      '1. 買い回りの優先順位を決めてください。先に確認・購入すべきもの、後回しでよいもの、見送り候補を分けてください。',
+      '2. 「買う／見送る」の判断基準を具体的に示してください。割引率、必要性、使用頻度、保管場所、使い切れる見込みなどを踏まえてください。',
+      '3. 予算配分の目安を提示してください。カテゴリごとの上限額や、衝動買いを防ぐための予備枠も含めてください。',
+      '4. 私の困りごと・心配への対策を入れてください。買いすぎ防止、比較の手間を減らす方法、クーポンやポイント条件の確認ポイントなどです。',
+      '',
+      '【注意】',
+      '価格、割引率、在庫、セール期間、ポイント還元条件を断定しないでください。変動する情報については「購入前に公式ページで確認してください」と促してください。',
+      '',
+      '【出力形式】',
+      '最後に、買い回りの優先順位・買う／見送りの判断基準・予算配分をまとめた縦長4:5の画像レポートとして出力してください。大きな読みやすい文字で、誤字がないようにしてください。'
+    ].join('\n');
+  }
+
+  function updateSummary() {
+    summaryGrid.innerHTML = '';
+    QUESTIONS.forEach(q => {
+      const item = document.createElement('div');
+      item.className = 'summary-item';
+      const label = document.createElement('div');
+      label.className = 'summary-label';
+      label.textContent = q.number + ' ' + q.summaryLabel;
+      const value = document.createElement('div');
+      value.className = 'summary-value';
+      value.textContent = formatSelected(q.id);
+      value.title = value.textContent;
+      item.appendChild(label);
+      item.appendChild(value);
+      summaryGrid.appendChild(item);
+    });
+  }
+
+  function updateOptionButtons() {
+    document.querySelectorAll('.option-btn').forEach(btn => {
+      const isSelected = state[btn.dataset.qid].has(btn.dataset.option);
+      btn.classList.toggle('selected', isSelected);
+      btn.setAttribute('aria-pressed', String(isSelected));
+    });
+  }
+
+  function updateUI() {
+    updateOptionButtons();
+    updateSummary();
+    const prompt = generatePrompt();
+    promptOutput.value = prompt;
+    charCount.textContent = prompt.length + '文字';
+  }
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
+  function setCopyButtonSuccess() {
+    copyBtn.classList.add('copied');
+    copyBtnText.textContent = 'コピーしました';
+    clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(() => {
+      copyBtn.classList.remove('copied');
+      copyBtnText.textContent = 'プロンプトをコピー';
+    }, 2200);
+  }
+
+  function fallbackCopyText(text) {
+    const tempTextarea = document.createElement('textarea');
+    tempTextarea.value = text;
+    tempTextarea.setAttribute('readonly', '');
+    tempTextarea.style.position = 'fixed';
+    tempTextarea.style.top = '-9999px';
+    tempTextarea.style.left = '-9999px';
+    document.body.appendChild(tempTextarea);
+    tempTextarea.select();
+    tempTextarea.setSelectionRange(0, text.length);
+    let succeeded = false;
+    try { succeeded = document.execCommand('copy'); } catch (err) { succeeded = false; }
+    document.body.removeChild(tempTextarea);
+    return succeeded;
+  }
+
+  async function handleCopy() {
+    const text = promptOutput.value;
+    if (!text) return;
+    let copied = false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch (err) {
+        copied = fallbackCopyText(text);
+      }
+    } else {
+      copied = fallbackCopyText(text);
+    }
+    if (copied) {
+      setCopyButtonSuccess();
+      showToast('プロンプトをコピーしました！AIチャットに貼り付けて使えます');
+    } else {
+      promptOutput.focus();
+      promptOutput.select();
+      showToast('自動コピーに失敗しました。テキスト欄から手動でコピーしてください');
+    }
+  }
+
+  copyBtn.addEventListener('click', handleCopy);
+
+  resetBtn.addEventListener('click', () => {
+    initDefaultState();
+    updateUI();
+    showToast('初期選択にリセットしました');
+  });
+
+  initDefaultState();
+  renderQuestions();
+  updateUI();
+})();
+</script>
+</body>
+</html>
