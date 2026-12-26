@@ -6,13 +6,13 @@
 <title>キャラクター設定シート生成</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="キャラクター設定シート生成">
-<meta property="og:description" content="性格と見た目を選ぶだけ。添付したキャラクター画像で設定シートを作るプロンプトが組み上がります。">
+<meta property="og:description" content="自分のキャラで設定シート作り。質問に答えるだけで、設定シート用のプロンプトが組み上がります。">
 <meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/019-chara-sheet.html">
-<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/019-chara-sheet-v5.jpg">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/019-chara-sheet-v6.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="キャラクター設定シート生成">
-<meta name="twitter:description" content="性格と見た目を選ぶだけ。添付したキャラクター画像で設定シートを作るプロンプトが組み上がります。">
-<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/019-chara-sheet-v5.jpg">
+<meta name="twitter:description" content="自分のキャラで設定シート作り。質問に答えるだけで、設定シート用のプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/019-chara-sheet-v6.jpg">
 <style>
   :root {
     --bg: #fff7f9;
@@ -169,6 +169,23 @@
     font-weight: 800;
   }
 
+  .name-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: #fff9fb;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+  }
+
+  .name-input:focus {
+    border-color: var(--accent);
+    background: #fff;
+  }
+
   .output-card {
     background: #fff;
     border: 2px solid var(--accent);
@@ -285,6 +302,15 @@
       <p class="subtitle">ボタンを押すだけで、キャラクター設定シート用のプロンプトができあがります</p>
     </header>
 
+    <section class="card" aria-label="キャラクターの名前">
+      <div class="q-header">
+        <h2 class="q-title"><span class="q-num">名前</span>キャラクターの名前</h2>
+        <span class="q-type">任意</span>
+      </div>
+      <input type="text" id="charaName" class="name-input" placeholder="例：おもちさん" maxlength="30">
+      <p class="note">名前を入れると、その名前で設定シートが作られます。空欄のときは、AIが添付画像から読み取るか、自動で付けます。</p>
+    </section>
+
     <main id="questions"></main>
 
     <section class="output-card" aria-label="完成プロンプト">
@@ -326,17 +352,13 @@
         {
           id: "q2",
           num: "Q2",
-          title: "見た目の軸",
+          title: "シートの形",
           multi: false,
           options: [
-            "丸くて小さい",
-            "すらっと背が高い",
-            "ふわふわ",
-            "きりっとした顔立ち",
-            "大きな目",
-            "小さな目",
-            "特徴的な髪型",
-            "帽子や小物が目印"
+            "縦長",
+            "横長",
+            "正方形",
+            "おまかせ"
           ]
         },
         {
@@ -398,6 +420,7 @@
       var promptOutputEl = document.getElementById("promptOutput");
       var copyBtn = document.getElementById("copyBtn");
       var copyStatus = document.getElementById("copyStatus");
+      var nameInput = document.getElementById("charaName");
       var statusTimer = null;
 
       function renderQuestions() {
@@ -485,7 +508,12 @@
 
         var lines = [];
         lines.push("添付したキャラクター画像のキャラクターを使って、キャラクター設定シートを1枚の画像で作ってください。");
-        lines.push("性格は" + q1Text + "で、見た目の軸は" + q2Text + "です。");
+        var charaName = nameInput.value.trim();
+        if (charaName) {
+          lines.push("このキャラクターの名前は「" + charaName + "」です。名前の表記は必ず「" + charaName + "」で、別の名前を付けないでください。");
+        }
+        lines.push("性格は" + q1Text + "です。シートの形は" + q2Text + "でお願いします。");
+        lines.push("見た目の特徴は、添付画像から読み取って、設定として書き起こしてください。");
 
         if (q3Text !== "決めゼリフなし") {
           lines.push("口ぐせ・決めゼリフは" + q3Text + "雰囲気で入れてください。");
@@ -544,6 +572,8 @@
           fallbackCopy(text);
         }
       });
+
+      nameInput.addEventListener("input", updatePrompt);
 
       renderQuestions();
       updatePrompt();
