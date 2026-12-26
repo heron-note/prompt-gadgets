@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>キャラクター設定シート生成</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="キャラクター設定シート生成">
+<meta property="og:description" content="性格と見た目を選ぶだけ。添付したキャラクター画像で設定シートを作るプロンプトが組み上がります。">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/019-chara-sheet.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/019-chara-sheet-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="キャラクター設定シート生成">
+<meta name="twitter:description" content="性格と見た目を選ぶだけ。添付したキャラクター画像で設定シートを作るプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/019-chara-sheet-v4.jpg">
+<style>
+  :root {
+    --bg: #fff7f9;
+    --card: #ffffff;
+    --text: #3f3339;
+    --muted: #826f78;
+    --accent: #ff6b9d;
+    --accent-dark: #e64980;
+    --accent-soft: #ffe3ec;
+    --border: #f3d6e0;
+    --ok: #2f9e44;
+    --ok-soft: #ebfbee;
+    --shadow: 0 6px 20px rgba(230, 73, 128, 0.10);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 20px 14px 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #ffe8f0 0%, transparent 45%),
+      radial-gradient(circle at 90% 15%, #fff3d6 0%, transparent 40%),
+      radial-gradient(circle at 50% 95%, #e7f5ff 0%, transparent 45%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  .subtitle {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .q-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .q-num {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+
+  .q-type {
+    font-size: 12px;
+    color: var(--muted);
+    background: #fdf2f6;
+    border: 1px solid var(--border);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .opt-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 2px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .opt-btn:hover {
+    border-color: var(--accent);
+    background: #fff5f8;
+  }
+
+  .opt-btn:active {
+    transform: scale(0.96);
+  }
+
+  .opt-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent-dark);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(230, 73, 128, 0.28);
+  }
+
+  .opt-btn.selected::before {
+    content: "✓ ";
+    font-weight: 800;
+  }
+
+  .output-card {
+    background: #fff;
+    border: 2px solid var(--accent);
+    border-radius: 22px;
+    padding: 18px 16px;
+    box-shadow: 0 8px 24px rgba(230, 73, 128, 0.14);
+  }
+
+  .output-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent-dark);
+  }
+
+  .prompt-box {
+    width: 100%;
+    min-height: 150px;
+    padding: 14px;
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+    background: #fff9fb;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+  }
+
+  .prompt-box:focus {
+    border-color: var(--accent);
+    background: #fff;
+  }
+
+  .note {
+    margin: 10px 0 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .copy-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .copy-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 18px;
+    background: linear-gradient(135deg, #ff7aa8, #ff5c93);
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(255, 92, 147, 0.32);
+    transition: transform 0.12s ease, opacity 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .copy-btn:hover {
+    opacity: 0.94;
+  }
+
+  .copy-btn:active {
+    transform: scale(0.98);
+  }
+
+  .copy-btn.copied {
+    background: linear-gradient(135deg, #40c057, #2f9e44);
+    box-shadow: 0 5px 14px rgba(47, 158, 68, 0.28);
+  }
+
+  .copy-status {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 20px;
+    color: var(--ok);
+  }
+
+  @media (min-width: 600px) {
+    body {
+      padding: 28px 20px 52px;
+    }
+    h1 {
+      font-size: 28px;
+    }
+    .card,
+    .output-card {
+      padding: 22px 22px;
+    }
+    .opt-btn {
+      font-size: 14.5px;
+      padding: 9px 15px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">画像生成プロンプトメーカー</div>
+      <h1>キャラクター設定シート生成</h1>
+      <p class="subtitle">ボタンを押すだけで、キャラクター設定シート用のプロンプトができあがります</p>
+    </header>
+
+    <main id="questions"></main>
+
+    <section class="output-card" aria-label="完成プロンプト">
+      <div class="output-label">
+        <span>完成プロンプト</span>
+      </div>
+      <textarea id="promptOutput" class="prompt-box" readonly aria-label="生成されたプロンプト"></textarea>
+      <p class="note">※ 画像生成AIに送るときは、元のキャラクター画像を一緒に添付してください。</p>
+      <div class="copy-wrap">
+        <button type="button" id="copyBtn" class="copy-btn">プロンプトをコピー</button>
+        <div id="copyStatus" class="copy-status" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var QUESTIONS = [
+        {
+          id: "q1",
+          num: "Q1",
+          title: "性格",
+          multi: true,
+          options: [
+            "元気",
+            "のんびり",
+            "真面目",
+            "いたずら好き",
+            "恥ずかしがり屋",
+            "頼れる",
+            "甘えん坊",
+            "クール",
+            "好奇心旺盛",
+            "世話焼き",
+            "マイペース",
+            "頑張り屋"
+          ]
+        },
+        {
+          id: "q2",
+          num: "Q2",
+          title: "見た目の軸",
+          multi: false,
+          options: [
+            "丸くて小さい",
+            "すらっと背が高い",
+            "ふわふわ",
+            "きりっとした顔立ち",
+            "大きな目",
+            "小さな目",
+            "特徴的な髪型",
+            "帽子や小物が目印"
+          ]
+        },
+        {
+          id: "q3",
+          num: "Q3",
+          title: "口ぐせ・決めゼリフの雰囲気",
+          multi: false,
+          options: [
+            "短く元気な一言",
+            "やさしい語りかけ",
+            "きっぱりした一言",
+            "語尾が特徴的",
+            "食べ物に例える",
+            "天気に例える",
+            "応援の一言",
+            "決めゼリフなし"
+          ]
+        },
+        {
+          id: "q4",
+          num: "Q4",
+          title: "設定シートに入れる内容",
+          multi: true,
+          options: [
+            "正面・横・後ろの三面図",
+            "表情集（笑顔・驚き・困り顔など）",
+            "ポーズ集",
+            "持ち物・小物",
+            "色見本（カラーパレット）",
+            "衣装のバリエーション",
+            "大きさ比較（身長目安）",
+            "好きなもの・苦手なものメモ欄",
+            "名前と性格の文字情報",
+            "白背景で切り抜きやすい形"
+          ]
+        },
+        {
+          id: "q5",
+          num: "Q5",
+          title: "仕上がり",
+          multi: false,
+          options: [
+            "アニメ風",
+            "絵本風",
+            "水彩風",
+            "フラットなベクター風",
+            "クレヨン風",
+            "ドット絵風"
+          ]
+        }
+      ];
+
+      var state = {};
+      QUESTIONS.forEach(function (q) {
+        state[q.id] = q.multi ? [q.options[0]] : q.options[0];
+      });
+
+      var questionsEl = document.getElementById("questions");
+      var promptOutputEl = document.getElementById("promptOutput");
+      var copyBtn = document.getElementById("copyBtn");
+      var copyStatus = document.getElementById("copyStatus");
+      var statusTimer = null;
+
+      function renderQuestions() {
+        questionsEl.innerHTML = "";
+
+        QUESTIONS.forEach(function (q) {
+          var card = document.createElement("section");
+          card.className = "card";
+
+          var header = document.createElement("div");
+          header.className = "q-header";
+
+          var title = document.createElement("h2");
+          title.className = "q-title";
+
+          var numSpan = document.createElement("span");
+          numSpan.className = "q-num";
+          numSpan.textContent = q.num;
+
+          title.appendChild(numSpan);
+          title.appendChild(document.createTextNode(q.title));
+
+          var typeSpan = document.createElement("span");
+          typeSpan.className = "q-type";
+          typeSpan.textContent = q.multi ? "複数選択可" : "単一選択";
+
+          header.appendChild(title);
+          header.appendChild(typeSpan);
+          card.appendChild(header);
+
+          var optionsWrap = document.createElement("div");
+          optionsWrap.className = "options";
+
+          q.options.forEach(function (opt) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "opt-btn";
+            btn.textContent = opt;
+
+            var isSelected = q.multi
+              ? state[q.id].indexOf(opt) !== -1
+              : state[q.id] === opt;
+
+            if (isSelected) {
+              btn.classList.add("selected");
+              btn.setAttribute("aria-pressed", "true");
+            } else {
+              btn.setAttribute("aria-pressed", "false");
+            }
+
+            btn.addEventListener("click", function () {
+              handleSelect(q, opt);
+            });
+
+            optionsWrap.appendChild(btn);
+          });
+
+          card.appendChild(optionsWrap);
+          questionsEl.appendChild(card);
+        });
+      }
+
+      function handleSelect(q, opt) {
+        if (q.multi) {
+          var list = state[q.id];
+          var idx = list.indexOf(opt);
+          if (idx !== -1) {
+            list.splice(idx, 1);
+          } else {
+            list.push(opt);
+          }
+        } else {
+          state[q.id] = opt;
+        }
+        renderQuestions();
+        updatePrompt();
+      }
+
+      function buildPrompt() {
+        var q1Text = state.q1.length > 0 ? state.q1.join("・") : "（未選択）";
+        var q2Text = state.q2;
+        var q3Text = state.q3;
+        var q4Text = state.q4.length > 0 ? state.q4.join("・") : "（未選択）";
+        var q5Text = state.q5;
+
+        var lines = [];
+        lines.push("添付したキャラクター画像のキャラクターを使って、キャラクター設定シートを1枚の画像で作ってください。");
+        lines.push("性格は" + q1Text + "で、見た目の軸は" + q2Text + "です。");
+
+        if (q3Text !== "決めゼリフなし") {
+          lines.push("口ぐせ・決めゼリフは" + q3Text + "雰囲気で入れてください。");
+        }
+
+        lines.push("シートには" + q4Text + "を入れてください。");
+        lines.push("仕上がりは" + q5Text + "で、背景は白、文字は読みやすく大きくしてください。");
+        lines.push("キャラクターの顔・体型・色は添付画像から変えないでください。");
+
+        return lines.join("");
+      }
+
+      function updatePrompt() {
+        promptOutputEl.value = buildPrompt();
+      }
+
+      function showCopyFeedback(ok) {
+        if (statusTimer) {
+          clearTimeout(statusTimer);
+        }
+        if (ok) {
+          copyBtn.textContent = "コピーしました！";
+          copyBtn.classList.add("copied");
+          copyStatus.textContent = "クリップボードにコピーしました。";
+        } else {
+          copyStatus.textContent = "コピーできませんでした。テキストを選択して手動でコピーしてください。";
+        }
+
+        statusTimer = setTimeout(function () {
+          copyBtn.textContent = "プロンプトをコピー";
+          copyBtn.classList.remove("copied");
+          copyStatus.textContent = "";
+        }, 2500);
+      }
+
+      function fallbackCopy(text) {
+        promptOutputEl.focus();
+        promptOutputEl.select();
+        try {
+          var successful = document.execCommand("copy");
+          showCopyFeedback(successful);
+        } catch (err) {
+          showCopyFeedback(false);
+        }
+      }
+
+      copyBtn.addEventListener("click", function () {
+        var text = promptOutputEl.value;
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () {
+            showCopyFeedback(true);
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      renderQuestions();
+      updatePrompt();
+    })();
+  </script>
+</body>
+</html>
