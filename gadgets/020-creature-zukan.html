@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta property="og:title" content="架空の生き物図鑑">
+<meta property="og:description" content="ベースと特徴を選ぶだけ。架空の生き物1種の図鑑ページ風イラストを作るプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/020-creature-zukan.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/020-creature-zukan-v4.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="架空の生き物図鑑">
+<meta name="twitter:description" content="ベースと特徴を選ぶだけ。架空の生き物1種の図鑑ページ風イラストを作るプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/020-creature-zukan-v4.jpg">
+<title>架空の生き物図鑑 プロンプト生成</title>
+<style>
+  :root {
+    --bg: #eef6ec;
+    --bg-pattern: #e0efe0;
+    --card-bg: #ffffff;
+    --primary: #3b7a57;
+    --primary-dark: #28573d;
+    --primary-light: #e3f2e7;
+    --accent: #82b366;
+    --accent-soft: #f0f7eb;
+    --text: #2a3d31;
+    --text-muted: #5a7564;
+    --border: #c5dcc8;
+    --shadow: 0 4px 12px rgba(40, 87, 61, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic", "Meiryo", sans-serif;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--bg-pattern) 1.5px, transparent 1.5px);
+    background-size: 20px 20px;
+    color: var(--text);
+    line-height: 1.6;
+    padding: 16px 12px 40px;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    background: var(--primary);
+    color: #fff;
+    padding: 20px 16px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    border: 3px solid #ffffff;
+  }
+
+  header h1 {
+    font-size: 1.4rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+
+  header p {
+    font-size: 0.85rem;
+    opacity: 0.92;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .question-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 10px;
+  }
+
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+  }
+
+  .badge-multi {
+    background: #f3f0d7;
+    color: #6b6121;
+  }
+
+  .badge-opt {
+    background: #eef2ef;
+    color: var(--text-muted);
+  }
+
+  .name-input {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 1rem;
+    color: var(--text);
+    background: var(--accent-soft);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  .name-input:focus {
+    border-color: var(--primary);
+    background: #fff;
+  }
+
+  .hint {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .opt-btn {
+    appearance: none;
+    border: 2px solid var(--border);
+    background: var(--accent-soft);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+
+  .opt-btn:hover {
+    border-color: var(--accent);
+    background: #e4f2de;
+  }
+
+  .opt-btn.active {
+    background: var(--primary);
+    border-color: var(--primary-dark);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(40, 87, 61, 0.25);
+  }
+
+  .opt-btn:active {
+    transform: scale(0.97);
+  }
+
+  .result-card {
+    background: #f8fcf6;
+    border: 2px dashed var(--primary);
+  }
+
+  .prompt-area {
+    width: 100%;
+    min-height: 170px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--text);
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    resize: vertical;
+    margin-bottom: 12px;
+  }
+
+  .copy-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .copy-btn {
+    appearance: none;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 12px 28px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(40, 87, 61, 0.25);
+    transition: background-color 0.2s, transform 0.1s;
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .copy-btn:hover {
+    background: var(--primary-dark);
+  }
+
+  .copy-btn:active {
+    transform: scale(0.98);
+  }
+
+  .copy-status {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    min-height: 1.4em;
+    width: 100%;
+    text-align: center;
+  }
+
+  @media (min-width: 560px) {
+    body {
+      padding: 24px 16px 48px;
+    }
+    header h1 {
+      font-size: 1.65rem;
+    }
+    .card {
+      padding: 20px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌿 架空の生き物図鑑</h1>
+      <p>質問を選んで、図鑑ページ風イラストのプロンプトを作ろう</p>
+    </header>
+
+    <div class="card">
+      <div class="question-title">
+        <span>生き物の名前</span>
+        <span class="badge badge-opt">任意</span>
+      </div>
+      <input type="text" id="creatureName" class="name-input" placeholder="例：モリノツノフワ（空欄でもOK）">
+      <div class="hint">※ 入力すると、プロンプトに名前指定の文が入ります。</div>
+    </div>
+
+    <div id="questions"></div>
+
+    <div class="card result-card">
+      <div class="question-title">
+        <span>完成したプロンプト</span>
+      </div>
+      <textarea id="promptOutput" class="prompt-area" readonly></textarea>
+      <div class="copy-row">
+        <button type="button" id="copyBtn" class="copy-btn">プロンプトをコピー</button>
+        <div id="copyStatus" class="copy-status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var questionsData = [
+    {
+      id: 'q1',
+      title: 'Q1 ベースにする生き物',
+      multi: false,
+      options: [
+        '陸の動物', '海の生き物', '空を飛ぶ生き物', '虫',
+        '植物', 'きのこ', '鉱物・宝石', '雲や天気',
+        '食べ物', 'おもちゃ・日用品', '乗り物', '星や月'
+      ]
+    },
+    {
+      id: 'q2',
+      title: 'Q2 体の特徴',
+      multi: true,
+      options: [
+        '立派な角', '大きな翼', 'ふさふさの毛', 'うろこ',
+        '甲羅や殻', '長いしっぽ', 'しっぽが複数', '発光する部分',
+        '大きな目', '耳が大きい', '花が咲いている', '半透明の体'
+      ]
+    },
+    {
+      id: 'q3',
+      title: 'Q3 大きさ',
+      multi: false,
+      options: [
+        '手のひらサイズ', '猫くらい', '人くらい', '家くらい',
+        '山くらい', 'おまかせ'
+      ]
+    },
+    {
+      id: 'q4',
+      title: 'Q4 性格・生態',
+      multi: true,
+      options: [
+        'おとなしい', 'いたずら好き', '人懐っこい', '夜行性',
+        '群れで暮らす', '単独行動', '水辺に住む', '高いところに住む',
+        '食いしん坊', '眠るのが好き'
+      ]
+    },
+    {
+      id: 'q5',
+      title: 'Q5 図鑑に入れる内容',
+      multi: true,
+      options: [
+        '全身図', '顔のアップ', '生態の文字情報', '大きさ比べ（人との比較）',
+        '足あと・痕跡', '生息地の風景', '食べ物の絵', '鳴き声の文字表現'
+      ]
+    },
+    {
+      id: 'q6',
+      title: 'Q6 仕上がり',
+      multi: false,
+      options: [
+        '水彩画風', '色鉛筆風', 'フラットなベクター風',
+        'ドット絵風', '絵本風', '図鑑の挿絵風'
+      ]
+    }
+  ];
+
+  var state = {};
+  var questionsContainer = document.getElementById('questions');
+  var nameInput = document.getElementById('creatureName');
+  var promptOutput = document.getElementById('promptOutput');
+  var copyBtn = document.getElementById('copyBtn');
+  var copyStatus = document.getElementById('copyStatus');
+  var statusTimer = null;
+
+  questionsData.forEach(function (q) {
+    state[q.id] = q.multi ? [q.options[0]] : q.options[0];
+
+    var card = document.createElement('div');
+    card.className = 'card';
+
+    var title = document.createElement('div');
+    title.className = 'question-title';
+
+    var titleText = document.createElement('span');
+    titleText.textContent = q.title;
+    title.appendChild(titleText);
+
+    var badge = document.createElement('span');
+    badge.className = q.multi ? 'badge badge-multi' : 'badge';
+    badge.textContent = q.multi ? '複数選択' : '単一選択';
+    title.appendChild(badge);
+
+    card.appendChild(title);
+
+    var optionsDiv = document.createElement('div');
+    optionsDiv.className = 'options';
+
+    q.options.forEach(function (opt, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn' + (idx === 0 ? ' active' : '');
+      btn.textContent = opt;
+      btn.setAttribute('data-qid', q.id);
+      btn.setAttribute('data-value', opt);
+
+      btn.addEventListener('click', function () {
+        if (q.multi) {
+          var arr = state[q.id];
+          var pos = arr.indexOf(opt);
+          if (pos === -1) {
+            arr.push(opt);
+            btn.classList.add('active');
+          } else {
+            arr.splice(pos, 1);
+            btn.classList.remove('active');
+          }
+        } else {
+          state[q.id] = opt;
+          var siblings = optionsDiv.querySelectorAll('.opt-btn');
+          for (var i = 0; i < siblings.length; i++) {
+            siblings[i].classList.remove('active');
+          }
+          btn.classList.add('active');
+        }
+        updatePrompt();
+      });
+
+      optionsDiv.appendChild(btn);
+    });
+
+    card.appendChild(optionsDiv);
+    questionsContainer.appendChild(card);
+  });
+
+  function formatMulti(list) {
+    return list.length > 0 ? list.join('、') : '（未選択）';
+  }
+
+  function updatePrompt() {
+    var lines = [];
+    var name = nameInput.value.trim();
+
+    lines.push('架空の生き物を1種考えて、図鑑の1ページ風のイラストを1枚の画像で作ってください。');
+
+    if (name !== '') {
+      lines.push('この生き物の名前は「' + name + '」です。名前の表記は必ず「' + name + '」で、別の名前を付けないでください。');
+    }
+
+    lines.push('ベースは' + state.q1 + 'です。体の特徴は' + formatMulti(state.q2) + 'です。');
+    lines.push('大きさは' + state.q3 + 'くらいです。性格・生態は' + formatMulti(state.q4) + 'です。');
+    lines.push('図鑑には' + formatMulti(state.q5) + 'を入れてください。');
+    lines.push('仕上がりは' + state.q6 + 'で、背景は白、文字は読みやすく大きくしてください。実在の動物そのままではなく、架空の生き物として描いてください。');
+
+    promptOutput.value = lines.join('\n');
+  }
+
+  function showCopyMessage(msg) {
+    copyStatus.textContent = msg;
+    if (statusTimer) {
+      clearTimeout(statusTimer);
+    }
+    statusTimer = setTimeout(function () {
+      copyStatus.textContent = '';
+    }, 2500);
+  }
+
+  function fallbackCopy(text) {
+    promptOutput.focus();
+    promptOutput.select();
+    promptOutput.setSelectionRange(0, text.length);
+    try {
+      var ok = document.execCommand('copy');
+      showCopyMessage(ok ? 'コピーしました' : 'コピーできませんでした');
+    } catch (e) {
+      showCopyMessage('コピーできませんでした');
+    }
+  }
+
+  copyBtn.addEventListener('click', function () {
+    var text = promptOutput.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showCopyMessage('コピーしました');
+      }).catch(function () {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  nameInput.addEventListener('input', updatePrompt);
+
+  updatePrompt();
+})();
+</script>
+</body>
+</html>
