@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>キャラクター年賀状づくり</title>
+<meta property="og:title" content="キャラクター年賀状づくり">
+<meta property="og:description" content="あいさつ文・正月飾り・干支の描き方・雰囲気を選ぶだけ。キャラクター画像を使った年賀状のプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/031-nengajo.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/031-nengajo-v1.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="キャラクター年賀状づくり">
+<meta name="twitter:description" content="あいさつ文・正月飾り・干支の描き方・雰囲気を選ぶだけ。キャラクター画像を使った年賀状のプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/031-nengajo-v1.jpg">
+
+<style>
+  :root {
+    --bg1: #fdf3e3;
+    --bg2: #fdecec;
+    --card: #ffffff;
+    --ink: #3d2a26;
+    --sub: #7a655f;
+    --line: #f0d9c8;
+    --red: #d92b3a;
+    --gold: #c9920e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 100%);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 26px 16px 48px; }
+  header { text-align: center; margin-bottom: 20px; }
+  h1 { margin: 0 0 10px; font-size: clamp(1.45rem, 6vw, 2rem); color: #a31621; }
+  .desc { margin: 0; color: var(--sub); line-height: 1.7; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin: 14px 0; box-shadow: 0 6px 20px rgba(180, 90, 60, .10); }
+  .names label { display: block; font-weight: bold; font-size: .95rem; margin-bottom: 6px; }
+  .names input { width: 100%; font-family: inherit; font-size: 1rem; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fffaf3; color: var(--ink); }
+  .names input:focus { outline: 3px solid #f7d9c9; border-color: var(--red); }
+  .year { margin-top: 12px; background: #fdf6ec; border: 1px solid #ecd9ae; border-radius: 12px; padding: 10px 12px; color: #8a5a10; font-size: .95rem; text-align: center; font-weight: bold; }
+  .attach { margin-top: 12px; background: #fdf2f2; border: 1px dashed #e9a8a8; border-radius: 12px; padding: 10px 12px; color: #a31621; font-size: .92rem; text-align: center; }
+  .q-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .q-no { background: linear-gradient(135deg, var(--red), var(--gold)); color: #fff; font-size: .78rem; font-weight: bold; border-radius: 999px; padding: 3px 10px; }
+  .q-title { font-weight: bold; font-size: 1.05rem; }
+  .q-note { color: var(--sub); font-size: .8rem; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt { font-family: inherit; appearance: none; padding: 9px 14px; border-radius: 999px; border: 1.5px solid #eccfc8; background: #fdf6f2; color: var(--ink); cursor: pointer; font-size: .95rem; transition: .15s; }
+  .opt:hover { border-color: var(--red); background: #fdecec; }
+  .opt.selected { background: linear-gradient(135deg, var(--red), var(--gold)); border-color: transparent; color: #fff; font-weight: bold; box-shadow: 0 4px 14px rgba(200, 100, 80, .35); }
+  .result h2 { margin: 0 0 10px; font-size: 1.05rem; color: #a31621; }
+  textarea { width: 100%; min-height: 220px; resize: vertical; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; font-family: inherit; font-size: .95rem; line-height: 1.75; color: var(--ink); background: #fffaf3; }
+  textarea:focus { outline: 3px solid #f7d9c9; border-color: var(--red); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+  .copy-btn { appearance: none; font-family: inherit; border: none; border-radius: 999px; padding: 11px 22px; font-size: 1rem; font-weight: bold; color: #fff; background: linear-gradient(135deg, var(--red), var(--gold)); cursor: pointer; box-shadow: 0 6px 18px rgba(200, 100, 80, .3); }
+  .copy-btn.copied { background: linear-gradient(135deg, #2bb673, #1f8a5b); }
+  .usage { margin: 0; color: var(--sub); font-size: .9rem; }
+  @media (max-width: 520px) {
+    .wrap { padding: 20px 12px 44px; }
+    .card { padding: 15px; }
+    .opt { font-size: .9rem; padding: 8px 12px; }
+    .actions { flex-direction: column; align-items: stretch; }
+    .copy-btn { width: 100%; }
+    .usage { text-align: center; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>キャラクター年賀状づくり</h1>
+      <p class="desc">あいさつ文・正月飾り・干支の描き方・雰囲気・形・仕上がりを選ぶだけ。キャラクター画像を使った年賀状のプロンプトが組み上がります。</p>
+    </header>
+    <section class="card">
+      <div class="names">
+        <div><label for="charaName">キャラクターの名前（任意）</label><input id="charaName" type="text" placeholder="例：もちこ"></div>
+      </div>
+      <p class="year" id="yearInfo"></p>
+      <p class="attach">お好きなキャラクター画像を1枚、AIチャットに添付して使ってください。</p>
+    </section>
+    <main id="questions"></main>
+    <section class="card result">
+      <h2>🎍 組み上がったプロンプト</h2>
+      <textarea id="output" readonly></textarea>
+      <div class="actions">
+        <button class="copy-btn" id="copyBtn" type="button">コピーする</button>
+        <p class="usage">組み上がったプロンプトをコピーして、AIチャットに貼って使ってください。</p>
+      </div>
+    </section>
+  </div>
+<script>
+(function(){
+  const ETO = ["子（ねずみ）", "丑（うし）", "寅（とら）", "卯（うさぎ）", "辰（たつ）", "巳（へび）", "午（うま）", "未（ひつじ）", "申（さる）", "酉（とり）", "戌（いぬ）", "亥（いのしし）"];
+  function targetYear(){
+    const now = new Date();
+    return now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
+  }
+  const YEAR = targetYear();
+  const ETO_STR = ETO[(YEAR - 4) % 12];
+  document.getElementById("yearInfo").textContent = "対象の年は " + YEAR + "年（" + ETO_STR + "の年）です。年と干支はプロンプトに自動で入ります。";
+  const QUESTIONS = [
+    { id: "greeting", no: "Q1", title: "あいさつ文", multi: false, options: ["謹賀新年", "あけましておめでとうございます", "あけましておめでとう", "Happy New Year", "文なし", "おまかせ"] },
+    { id: "deco", no: "Q2", title: "正月飾り", multi: true, options: ["門松", "しめ飾り", "鏡餅", "梅の花", "松", "初日の出", "富士山", "だるま", "招き猫", "特になし"] },
+    { id: "etoHow", no: "Q3", title: "干支の描き方", multi: false, options: ["キャラクターと並んで", "キャラクターが干支をかぶる", "干支は小さく添える", "おまかせ"] },
+    { id: "mood", no: "Q4", title: "雰囲気", multi: false, options: ["和風で伝統的", "かわいい", "華やか", "シンプル", "おまかせ"] },
+    { id: "shape", no: "Q5", title: "形", multi: false, options: ["横長（はがき）", "縦長", "正方形", "おまかせ"] },
+    { id: "style", no: "Q6", title: "仕上がり", multi: false, options: ["アニメ風", "水彩画風", "フラットイラスト風", "ちぎり絵風", "ドット絵風", "おまかせ"] }
+  ];
+  const state = { greeting: "謹賀新年", deco: ["門松"], etoHow: "キャラクターと並んで", mood: "かわいい", shape: "横長（はがき）", style: "アニメ風" };
+  const questionsEl = document.getElementById("questions");
+  const outputEl = document.getElementById("output");
+  const copyBtn = document.getElementById("copyBtn");
+  const nameEl = document.getElementById("charaName");
+  let timer = null;
+  function render(){
+    questionsEl.innerHTML = "";
+    QUESTIONS.forEach(function(q){
+      const sec = document.createElement("section");
+      sec.className = "card";
+      const head = document.createElement("div");
+      head.className = "q-head";
+      head.innerHTML = '<span class="q-no">' + q.no + '</span><span class="q-title">' + q.title + '</span><span class="q-note">' + (q.multi ? "複数選択OK" : "1つ選択") + '</span>';
+      sec.appendChild(head);
+      const wrap = document.createElement("div");
+      wrap.className = "options";
+      q.options.forEach(function(opt){
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "opt"; b.textContent = opt;
+        const sel = q.multi ? state[q.id].includes(opt) : state[q.id] === opt;
+        if(sel) b.classList.add("selected");
+        b.setAttribute("aria-pressed", sel ? "true" : "false");
+        b.addEventListener("click", function(){
+          if(q.multi){
+            if(opt === "特になし"){ state[q.id] = ["特になし"]; }
+            else{
+              let cur = state[q.id].filter(function(v){ return v !== "特になし"; });
+              const i = cur.indexOf(opt);
+              if(i >= 0) cur.splice(i,1); else cur.push(opt);
+              state[q.id] = cur.length ? cur : ["特になし"];
+            }
+          } else { state[q.id] = opt; }
+          render(); update();
+        });
+        wrap.appendChild(b);
+      });
+      sec.appendChild(wrap);
+      questionsEl.appendChild(sec);
+    });
+  }
+  function buildPrompt(){
+    const parts = [];
+    parts.push("添付したキャラクター画像のキャラクターが登場する、年賀状のイラストを1枚作ってください。");
+    parts.push("キャラクターの見た目や特徴は添付画像のとおりに保ってください。");
+    const n = nameEl.value.trim();
+    if(n) parts.push("キャラクターの名前は「" + n + "」です。表記はそのまま使ってください。");
+    parts.push("年賀状の年は「" + YEAR + "年」です。西暦の「" + YEAR + "」を入れてください。");
+    parts.push("干支は「" + ETO_STR + "」です。干支の動物を絵の中に入れてください。");
+    if(state.etoHow !== "おまかせ") parts.push("干支の描き方は「" + state.etoHow + "」でお願いします。");
+    if(state.greeting === "文なし") parts.push("あいさつ文は「文なし」で、文字の挨拶は入れないでください。");
+    else if(state.greeting !== "おまかせ") parts.push("あいさつ文は「" + state.greeting + "」を大きく入れてください。");
+    const decos = state.deco.filter(function(v){ return v !== "特になし"; });
+    if(decos.length) parts.push("正月飾りとして「" + decos.join("、") + "」を入れてください。");
+    if(state.mood !== "おまかせ") parts.push("全体の雰囲気は「" + state.mood + "」でお願いします。");
+    if(state.shape !== "おまかせ") parts.push("形は「" + state.shape + "」にしてください。");
+    if(state.style !== "おまかせ") parts.push("仕上がりは「" + state.style + "」でお願いします。");
+    return parts.join("\n");
+  }
+  function update(){ outputEl.value = buildPrompt(); }
+  nameEl.addEventListener("input", update);
+  copyBtn.addEventListener("click", function(){
+    const text = outputEl.value;
+    function done(){
+      copyBtn.textContent = "コピーしました";
+      copyBtn.classList.add("copied");
+      clearTimeout(timer);
+      timer = setTimeout(function(){ copyBtn.textContent = "コピーする"; copyBtn.classList.remove("copied"); }, 2000);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ outputEl.select(); document.execCommand("copy"); done(); });
+    } else { outputEl.select(); document.execCommand("copy"); done(); }
+  });
+  render(); update();
+})();
+</script>
+</body>
+</html>
