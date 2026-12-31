@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>書き初め・今年の一字候補出し</title>
+<meta property="og:title" content="書き初め・今年の一字候補出し">
+<meta property="og:description" content="今年の目標・気分・言葉の雰囲気・候補の数を選ぶだけ。今年の一字の候補を頼むプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/025-kakizome.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/025-kakizome-v1.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="書き初め・今年の一字候補出し">
+<meta name="twitter:description" content="今年の目標・気分・言葉の雰囲気・候補の数を選ぶだけ。今年の一字の候補を頼むプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/025-kakizome-v1.jpg">
+
+<style>
+  :root{
+    --bg:#fdf9ee;
+    --bg2:#f6eeda;
+    --ink:#2f2a22;
+    --sub:#7b7263;
+    --card:#fffdf6;
+    --line:#e8ddc2;
+    --gold:#b9975b;
+    --gold2:#d4af37;
+    --sumi:#33302a;
+    --chip:#fbf6e8;
+    --chip-line:#ddd0ab;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);
+    min-height:100vh;
+    line-height:1.65;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:28px 16px 52px}
+  header{text-align:center;margin-bottom:22px}
+  h1{margin:0 0 10px;font-size:clamp(1.5rem,6vw,2.05rem);color:var(--sumi);letter-spacing:.03em}
+  h1::before{content:"🖌️ "}
+  .desc{margin:0;color:var(--sub)}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:18px;
+    margin:14px 0;
+    box-shadow:0 8px 24px rgba(120,100,50,.10);
+  }
+  .q-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .q-no{
+    background:var(--sumi);color:#f7ead0;
+    font-weight:700;font-size:.8rem;
+    padding:3px 10px;border-radius:999px;
+  }
+  .q-title{font-weight:700;font-size:1.05rem}
+  .q-note{font-size:.82rem;color:var(--sub)}
+  .options{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{
+    font-family:inherit;font-size:.95rem;
+    padding:9px 14px;border-radius:999px;
+    border:1.5px solid var(--chip-line);
+    background:var(--chip);color:var(--ink);
+    cursor:pointer;transition:.15s;
+  }
+  .opt:hover{border-color:var(--gold);background:#f7edd6}
+  .opt.selected{
+    background:var(--sumi);border-color:var(--sumi);
+    color:#fff;font-weight:700;
+    box-shadow:0 4px 14px rgba(50,45,35,.35);
+  }
+  .result h2{margin:0 0 10px;font-size:1.1rem}
+  .result h2::before{content:"✨ "}
+  textarea{
+    width:100%;min-height:200px;resize:vertical;
+    font-family:inherit;font-size:.98rem;line-height:1.8;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:14px;
+    padding:14px;background:#fffef9;
+  }
+  textarea:focus{outline:3px solid #eadfbc;border-color:var(--gold)}
+  .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .copy-btn{
+    font-family:inherit;font-size:1rem;font-weight:700;color:#fff;
+    border:none;border-radius:999px;padding:12px 22px;cursor:pointer;
+    background:linear-gradient(135deg,#3a352c,#b9975b);
+    box-shadow:0 6px 18px rgba(120,95,40,.30);
+    transition:.15s;
+  }
+  .copy-btn:hover{transform:translateY(-1px)}
+  .copy-btn.copied{background:linear-gradient(135deg,#4d8a68,#6aa584)}
+  .usage{margin:0;color:var(--sub);font-size:.9rem}
+  @media (max-width:520px){
+    .wrap{padding:18px 12px 36px}
+    .card{padding:15px}
+    .opt{font-size:.9rem;padding:8px 12px}
+    .row{flex-direction:column;align-items:stretch}
+    .copy-btn{width:100%}
+    .usage{text-align:center}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>書き初め・今年の一字候補出し</h1>
+      <p class="desc">今年の目標・気分・言葉の雰囲気・候補の数を選ぶだけ。今年の一字の候補を頼むプロンプトが組み上がります。</p>
+    </header>
+    <main id="questions"></main>
+    <section class="card result">
+      <h2>組み上がったプロンプト</h2>
+      <textarea id="output" readonly></textarea>
+      <div class="row">
+        <button class="copy-btn" id="copyBtn" type="button">コピーする</button>
+        <p class="usage">組み上がったプロンプトをコピーして、AIチャットに貼って使ってください。</p>
+      </div>
+    </section>
+  </div>
+<script>
+(function(){
+  const QUESTIONS = [
+    {id:"goal", no:"Q1", title:"今年の目標", multi:true, options:["健康","仕事・勉強","家族","お金","趣味","新しい挑戦","特になし"]},
+    {id:"mood", no:"Q2", title:"気分", multi:false, options:["前向き","穏やか","力強い","しなやか","おまかせ"]},
+    {id:"word", no:"Q3", title:"好きな言葉の雰囲気", multi:false, options:["短く鋭い","温かい","静かな強さ","華やか","おまかせ"]},
+    {id:"count", no:"Q4", title:"候補の数", multi:false, options:["3つ","5つ","8つ"]}
+  ];
+  const state = {
+    goal:["健康"],
+    mood:"前向き",
+    word:"温かい",
+    count:"3つ"
+  };
+  const questionsEl = document.getElementById("questions");
+  const outputEl = document.getElementById("output");
+  const copyBtn = document.getElementById("copyBtn");
+  let timer = null;
+  function render(){
+    questionsEl.innerHTML = "";
+    QUESTIONS.forEach(function(q){
+      const section = document.createElement("section");
+      section.className = "card";
+      const head = document.createElement("div");
+      head.className = "q-head";
+      head.innerHTML =
+        '<span class="q-no">' + q.no + '</span>' +
+        '<span class="q-title">' + q.title + '</span>' +
+        '<span class="q-note">' + (q.multi ? "複数選択OK" : "1つ選択") + '</span>';
+      section.appendChild(head);
+      const opts = document.createElement("div");
+      opts.className = "options";
+      q.options.forEach(function(opt){
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt";
+        btn.textContent = opt;
+        const selected = q.multi ? state[q.id].includes(opt) : state[q.id] === opt;
+        if(selected) btn.classList.add("selected");
+        btn.setAttribute("aria-pressed", selected ? "true" : "false");
+        btn.addEventListener("click", function(){
+          if(q.multi){
+            if(opt === "特になし"){
+              state[q.id] = ["特になし"];
+            }else{
+              let cur = state[q.id].filter(function(v){ return v !== "特になし"; });
+              const i = cur.indexOf(opt);
+              if(i >= 0) cur.splice(i, 1); else cur.push(opt);
+              state[q.id] = cur.length ? cur : ["特になし"];
+            }
+          }else{
+            state[q.id] = opt;
+          }
+          render();
+          update();
+        });
+        opts.appendChild(btn);
+      });
+      section.appendChild(opts);
+      questionsEl.appendChild(section);
+    });
+  }
+  function buildPrompt(){
+    const lines = [];
+    lines.push("書き初めのために、今年の一字の候補を考えてください。");
+    const goals = state.goal.filter(function(v){ return v !== "特になし"; });
+    if(goals.length){
+      lines.push("今年の目標は「" + goals.join("、") + "」です。");
+    }
+    if(state.mood !== "おまかせ"){
+      lines.push("気分は「" + state.mood + "」です。");
+    }
+    if(state.word !== "おまかせ"){
+      lines.push("好きな言葉の雰囲気は「" + state.word + "」です。");
+    }
+    lines.push("候補は" + state.count + "挙げてください。");
+    lines.push("各候補には読み方と、その字を選んだ理由を付けてください。");
+    lines.push("結果は、縦長（4:5）の画像レポートにしてください。文字は大きく読みやすく、誤字のないようにしてください。");
+    return lines.join("\n");
+  }
+  function update(){
+    outputEl.value = buildPrompt();
+  }
+  copyBtn.addEventListener("click", function(){
+    const text = outputEl.value;
+    function done(){
+      copyBtn.textContent = "コピーしました";
+      copyBtn.classList.add("copied");
+      clearTimeout(timer);
+      timer = setTimeout(function(){
+        copyBtn.textContent = "コピーする";
+        copyBtn.classList.remove("copied");
+      }, 2000);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){
+        outputEl.select();
+        document.execCommand("copy");
+        done();
+      });
+    }else{
+      outputEl.select();
+      document.execCommand("copy");
+      done();
+    }
+  });
+  render();
+  update();
+})();
+</script>
+</body>
+</html>
