@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>架空の乗り物・建物図鑑</title>
+<meta property="og:title" content="架空の乗り物・建物図鑑">
+<meta property="og:description" content="種類・ベース・特徴・図鑑に入れる内容・仕上がりを選ぶだけ。架空の乗り物・建物の図鑑イラストを頼むプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/029-norimono-tatemono.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/029-norimono-tatemono-v1.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="架空の乗り物・建物図鑑">
+<meta name="twitter:description" content="種類・ベース・特徴・図鑑に入れる内容・仕上がりを選ぶだけ。架空の乗り物・建物の図鑑イラストを頼むプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/029-norimono-tatemono-v1.jpg">
+
+<style>
+  :root {
+    --bg1: #e0f2ff;
+    --bg2: #dbeafe;
+    --card: #ffffff;
+    --ink: #1e3a52;
+    --sub: #5a7a95;
+    --line: #bcd9f0;
+    --blue: #2b7fd4;
+    --sky: #38b6d8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 100%);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 26px 16px 48px; }
+  header { text-align: center; margin-bottom: 20px; }
+  h1 { margin: 0 0 10px; font-size: clamp(1.45rem, 6vw, 2rem); color: #165a8a; }
+  .desc { margin: 0; color: var(--sub); line-height: 1.7; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin: 14px 0; box-shadow: 0 6px 20px rgba(40, 110, 170, .10); }
+  .name-field label { display: block; font-weight: bold; margin-bottom: 6px; }
+  .name-field input { width: 100%; font-family: inherit; font-size: 1rem; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #f2f9ff; color: var(--ink); }
+  .name-field input:focus { outline: 3px solid #bfe0f7; border-color: var(--blue); }
+  .q-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .q-no { background: var(--blue); color: #fff; font-size: .78rem; font-weight: bold; border-radius: 999px; padding: 3px 10px; }
+  .q-title { font-weight: bold; font-size: 1.05rem; }
+  .q-note { color: var(--sub); font-size: .8rem; }
+  .options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt { font-family: inherit; appearance: none; padding: 9px 14px; border-radius: 999px; border: 1.5px solid #b9d9ee; background: #eef7ff; color: var(--ink); cursor: pointer; font-size: .95rem; transition: .15s; }
+  .opt:hover { border-color: var(--blue); background: #dff0fd; }
+  .opt.selected { background: linear-gradient(135deg, var(--blue), var(--sky)); border-color: transparent; color: #fff; font-weight: bold; box-shadow: 0 4px 14px rgba(43, 127, 212, .35); }
+  .result h2 { margin: 0 0 10px; font-size: 1.05rem; color: #165a8a; }
+  textarea { width: 100%; min-height: 220px; resize: vertical; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; font-family: inherit; font-size: .95rem; line-height: 1.75; color: var(--ink); background: #f7fbfe; }
+  textarea:focus { outline: 3px solid #bfe0f7; border-color: var(--blue); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+  .copy-btn { appearance: none; font-family: inherit; border: none; border-radius: 999px; padding: 11px 22px; font-size: 1rem; font-weight: bold; color: #fff; background: linear-gradient(135deg, var(--blue), var(--sky)); cursor: pointer; box-shadow: 0 6px 18px rgba(43, 127, 212, .3); }
+  .copy-btn.copied { background: linear-gradient(135deg, #2bb673, #1f8a5b); }
+  .usage { margin: 0; color: var(--sub); font-size: .9rem; }
+  @media (max-width: 520px) {
+    .wrap { padding: 20px 12px 44px; }
+    .card { padding: 15px; }
+    .opt { font-size: .9rem; padding: 8px 12px; }
+    .actions { flex-direction: column; align-items: stretch; }
+    .copy-btn { width: 100%; }
+    .usage { text-align: center; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>架空の乗り物・建物図鑑</h1>
+      <p class="desc">種類・ベース・特徴・図鑑に入れる内容・仕上がりを選ぶだけ。架空の乗り物・建物の図鑑イラストを頼むプロンプトが組み上がります。</p>
+    </header>
+    <section class="card name-field">
+      <label for="thingName">乗り物・建物の名前</label>
+      <input id="thingName" type="text" placeholder="例：そらとぶ図書館号">
+    </section>
+    <main id="questions"></main>
+    <section class="card result">
+      <h2>🚢 組み上がったプロンプト</h2>
+      <textarea id="output" readonly></textarea>
+      <div class="actions">
+        <button class="copy-btn" id="copyBtn" type="button">コピーする</button>
+        <p class="usage">組み上がったプロンプトをコピーして、AIチャットに貼って使ってください。</p>
+      </div>
+    </section>
+  </div>
+<script>
+(function(){
+  const QUESTIONS = [
+    { id: "kind", no: "Q1", title: "種類", multi: false, options: ["乗り物", "建物"] },
+    { id: "base", no: "Q2", title: "ベース", multi: false, options: ["船", "列車", "飛行機", "車", "お城", "塔", "家", "駅", "灯台", "お店", "おまかせ"] },
+    { id: "features", no: "Q3", title: "特徴", multi: true, options: ["大きい", "小さい", "速そう", "ゆったり", "光る部分がある", "植物が生えている", "水の上にある", "空を飛ぶ", "特になし"] },
+    { id: "contents", no: "Q4", title: "図鑑に入れる内容", multi: true, options: ["全体図", "内部の様子", "大きさ比べ", "説明文", "特になし"] },
+    { id: "style", no: "Q5", title: "仕上がり", multi: false, options: ["フラットイラスト風", "水彩画風", "ドット絵風", "アニメ風", "おまかせ"] }
+  ];
+  const state = { kind: "乗り物", base: "船", features: ["大きい"], contents: ["全体図", "説明文"], style: "フラットイラスト風" };
+  const questionsEl = document.getElementById("questions");
+  const outputEl = document.getElementById("output");
+  const copyBtn = document.getElementById("copyBtn");
+  const nameEl = document.getElementById("thingName");
+  let timer = null;
+  const VEHICLE_BASES = ["船", "列車", "飛行機", "車"];
+  const BUILDING_BASES = ["お城", "塔", "家", "駅", "灯台", "お店"];
+  function render(){
+    questionsEl.innerHTML = "";
+    QUESTIONS.forEach(function(q){
+      const sec = document.createElement("section");
+      sec.className = "card";
+      const head = document.createElement("div");
+      head.className = "q-head";
+      head.innerHTML = '<span class="q-no">' + q.no + '</span><span class="q-title">' + q.title + '</span><span class="q-note">' + (q.multi ? "複数選択OK" : "1つ選択") + '</span>';
+      sec.appendChild(head);
+      const wrap = document.createElement("div");
+      wrap.className = "options";
+      q.options.forEach(function(opt){
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "opt"; b.textContent = opt;
+        const sel = q.multi ? state[q.id].includes(opt) : state[q.id] === opt;
+        if(sel) b.classList.add("selected");
+        b.setAttribute("aria-pressed", sel ? "true" : "false");
+        b.addEventListener("click", function(){
+          if(q.multi){
+            if(opt === "特になし"){ state[q.id] = ["特になし"]; }
+            else{
+              let cur = state[q.id].filter(function(v){ return v !== "特になし"; });
+              const i = cur.indexOf(opt);
+              if(i >= 0) cur.splice(i,1); else cur.push(opt);
+              state[q.id] = cur.length ? cur : ["特になし"];
+            }
+          } else { state[q.id] = opt; }
+          render(); update();
+        });
+        wrap.appendChild(b);
+      });
+      sec.appendChild(wrap);
+      questionsEl.appendChild(sec);
+    });
+  }
+  function buildPrompt(){
+    const parts = [];
+    parts.push("架空の" + state.kind + "1つを描いた、図鑑ページ風のイラストを1枚作ってください。");
+    const name = nameEl.value.trim();
+    if(name) parts.push("名前は「" + name + "」です。表記はそのまま使ってください。");
+    if(state.base !== "おまかせ"){
+      const fits = state.kind === "乗り物" ? VEHICLE_BASES.includes(state.base) : BUILDING_BASES.includes(state.base);
+      if(fits) parts.push("ベースは「" + state.base + "」です。");
+      else parts.push("ベースは「" + state.base + "」が選ばれましたが、種類は「" + state.kind + "」を優先してください。");
+    }
+    const feats = state.features.filter(function(v){ return v !== "特になし"; });
+    if(feats.length) parts.push("特徴は「" + feats.join("、") + "」です。");
+    const conts = state.contents.filter(function(v){ return v !== "特になし"; });
+    if(conts.length) parts.push("図鑑ページには「" + conts.join("、") + "」を入れてください。");
+    if(state.style !== "おまかせ") parts.push("仕上がりは「" + state.style + "」でお願いします。");
+    parts.push("見た目が楽しく、図鑑らしいレイアウトにしてください。");
+    return parts.join("\n");
+  }
+  function update(){ outputEl.value = buildPrompt(); }
+  nameEl.addEventListener("input", update);
+  copyBtn.addEventListener("click", function(){
+    const text = outputEl.value;
+    function done(){
+      copyBtn.textContent = "コピーしました";
+      copyBtn.classList.add("copied");
+      clearTimeout(timer);
+      timer = setTimeout(function(){ copyBtn.textContent = "コピーする"; copyBtn.classList.remove("copied"); }, 2000);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ outputEl.select(); document.execCommand("copy"); done(); });
+    } else { outputEl.select(); document.execCommand("copy"); done(); }
+  });
+  render(); update();
+})();
+</script>
+</body>
+</html>
