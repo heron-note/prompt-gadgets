@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>スマホ壁紙デザイン相談</title>
+<meta property="og:title" content="スマホ壁紙デザイン相談">
+<meta property="og:description" content="雰囲気・色・モチーフ・レイアウト・文字・仕上がりを選ぶだけ。スマホ壁紙を作るプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/021-wallpaper-design.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/021-wallpaper-design-v2.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="スマホ壁紙デザイン相談">
+<meta name="twitter:description" content="雰囲気・色・モチーフ・レイアウト・文字・仕上がりを選ぶだけ。スマホ壁紙を作るプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/021-wallpaper-design-v2.jpg">
+
+<style>
+  :root{
+    --bg1:#eaf6ff; --bg2:#e6e9ff; --bg3:#f3e8ff;
+    --ink:#25304d; --sub:#5b6b8c;
+    --card:#ffffff; --line:#dbe6ff;
+    --blue:#4a90e2; --violet:#7c6cf0; --violet2:#9b7ff0;
+    --chip:#eef4ff; --chip-line:#c9dcff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 48%,var(--bg3) 100%);
+    min-height:100vh;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+  header{text-align:center;margin-bottom:20px}
+  h1{
+    margin:0 0 10px;
+    font-size:clamp(1.5rem,6vw,2.1rem);
+    letter-spacing:.02em;
+    background:linear-gradient(90deg,#2f7fe0,#7c6cf0,#a855f7);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .desc{margin:0;color:var(--sub);line-height:1.7}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:18px;
+    margin:14px 0;
+    box-shadow:0 8px 24px rgba(90,110,180,.10);
+  }
+  .q-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .q-no{
+    background:linear-gradient(135deg,var(--blue),var(--violet));
+    color:#fff;font-weight:700;font-size:.8rem;
+    padding:3px 10px;border-radius:999px;
+  }
+  .q-title{font-weight:700;font-size:1.05rem}
+  .q-note{font-size:.82rem;color:var(--sub)}
+  .options{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{
+    font-family:inherit;
+    font-size:.95rem;
+    padding:9px 14px;
+    border-radius:999px;
+    border:1.5px solid var(--chip-line);
+    background:var(--chip);
+    color:var(--ink);
+    cursor:pointer;
+    transition:.15s;
+  }
+  .opt:hover{border-color:var(--violet);background:#e8ecff}
+  .opt.selected{
+    background:linear-gradient(135deg,var(--blue),var(--violet));
+    border-color:transparent;
+    color:#fff;font-weight:700;
+    box-shadow:0 4px 14px rgba(124,108,240,.35);
+  }
+  .result h2{margin:0 0 10px;font-size:1.1rem}
+  textarea{
+    width:100%;min-height:190px;resize:vertical;
+    font-family:inherit;font-size:.98rem;line-height:1.8;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:14px;
+    padding:14px;background:#f8fbff;
+  }
+  textarea:focus{outline:3px solid #cdd9ff;border-color:var(--violet)}
+  .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .copy-btn{
+    font-family:inherit;
+    font-size:1rem;font-weight:700;color:#fff;
+    border:none;border-radius:999px;
+    padding:12px 22px;cursor:pointer;
+    background:linear-gradient(135deg,var(--blue),var(--violet2));
+    box-shadow:0 6px 18px rgba(90,110,240,.30);
+    transition:.15s;
+  }
+  .copy-btn:hover{transform:translateY(-1px)}
+  .copy-btn.copied{background:linear-gradient(135deg,#22a06b,#2fbf8f)}
+  .usage{margin:0;color:var(--sub);font-size:.9rem;line-height:1.6}
+  @media (max-width:520px){
+    .wrap{padding:18px 12px 36px}
+    .card{padding:15px}
+    .opt{font-size:.9rem;padding:8px 12px}
+    .row{flex-direction:column;align-items:stretch}
+    .copy-btn{width:100%}
+    .usage{text-align:center}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>スマホ壁紙デザイン相談</h1>
+      <p class="desc">雰囲気・色・モチーフ・レイアウト・文字・仕上がりを選ぶだけ。スマホ壁紙を作るプロンプトが組み上がります。</p>
+    </header>
+    <main id="questions"></main>
+    <section class="card result">
+      <h2>✨ 組み上がったプロンプト</h2>
+      <textarea id="output" readonly></textarea>
+      <div class="row">
+        <button class="copy-btn" id="copyBtn" type="button">コピーする</button>
+        <p class="usage">組み上がったプロンプトをコピーして、AIチャットに貼って使ってください。</p>
+      </div>
+    </section>
+  </div>
+<script>
+(function(){
+  const QUESTIONS = [
+    {id:"mood", no:"Q1", title:"雰囲気", multi:false, options:["かわいい","クール","シンプル","幻想的","レトロ","ポップ","和風","近未来的"]},
+    {id:"color", no:"Q2", title:"色", multi:false, options:["パステルカラー","ビビッドカラー","モノトーン","暖色系","寒色系","グラデーション","白と金","おまかせ"]},
+    {id:"motif", no:"Q3", title:"モチーフ", multi:true, options:["星空","花","海","雲","幾何学模様","動物","植物","食べ物","月","雨","雪","特になし"]},
+    {id:"layout", no:"Q4", title:"レイアウト", multi:false, options:["中央にモチーフ","下半分にモチーフ（上は時計用に余白）","全面に模様","フレーム風","おまかせ"]},
+    {id:"text", no:"Q5", title:"文字", multi:false, options:["文字なし","短い英語の一言","前向きな日本語の一言","おまかせ"]},
+    {id:"style", no:"Q6", title:"仕上がり", multi:false, options:["フラットイラスト風","水彩画風","写真風","ドット絵風","アニメ風","おまかせ"]}
+  ];
+  const state = {
+    mood:"かわいい",
+    color:"パステルカラー",
+    motif:["星空"],
+    layout:"中央にモチーフ",
+    text:"文字なし",
+    style:"フラットイラスト風"
+  };
+  const questionsEl = document.getElementById("questions");
+  const outputEl = document.getElementById("output");
+  const copyBtn = document.getElementById("copyBtn");
+  let timer = null;
+  function render(){
+    questionsEl.innerHTML = "";
+    QUESTIONS.forEach(function(q){
+      const section = document.createElement("section");
+      section.className = "card";
+      const head = document.createElement("div");
+      head.className = "q-head";
+      head.innerHTML =
+        '<span class="q-no">' + q.no + '</span>' +
+        '<span class="q-title">' + q.title + '</span>' +
+        '<span class="q-note">' + (q.multi ? "複数選択OK" : "1つ選択") + '</span>';
+      section.appendChild(head);
+      const opts = document.createElement("div");
+      opts.className = "options";
+      q.options.forEach(function(opt){
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt";
+        btn.textContent = opt;
+        const selected = q.multi ? state[q.id].includes(opt) : state[q.id] === opt;
+        if(selected) btn.classList.add("selected");
+        btn.setAttribute("aria-pressed", selected ? "true" : "false");
+        btn.addEventListener("click", function(){
+          if(q.multi){
+            if(opt === "特になし"){
+              state[q.id] = ["特になし"];
+            }else{
+              let cur = state[q.id].filter(function(v){ return v !== "特になし"; });
+              const i = cur.indexOf(opt);
+              if(i >= 0) cur.splice(i, 1); else cur.push(opt);
+              state[q.id] = cur.length ? cur : ["特になし"];
+            }
+          }else{
+            state[q.id] = opt;
+          }
+          render();
+          update();
+        });
+        opts.appendChild(btn);
+      });
+      section.appendChild(opts);
+      questionsEl.appendChild(section);
+    });
+  }
+  function buildPrompt(){
+    const parts = [];
+    parts.push("スマホの壁紙用のイラストをデザインしてください。");
+    parts.push("全体の雰囲気は「" + state.mood + "」でお願いします。");
+    if(state.color !== "おまかせ"){
+      parts.push("色は「" + state.color + "」を中心に使ってください。");
+    }
+    const motifs = state.motif.filter(function(m){ return m !== "特になし"; });
+    if(motifs.length){
+      parts.push("モチーフには「" + motifs.join("、") + "」を取り入れてください。");
+    }
+    if(state.layout === "中央にモチーフ"){
+      parts.push("レイアウトは、画面の中央にモチーフを大きく配置してください。");
+    }else if(state.layout === "下半分にモチーフ（上は時計用に余白）"){
+      parts.push("レイアウトは、下半分にモチーフを配置し、上の方は時計が表示されるので、すっきりとした余白をしっかり確保してください。");
+    }else if(state.layout === "全面に模様"){
+      parts.push("レイアウトは、画面全体に模様を広げたデザインにしてください。");
+    }else if(state.layout === "フレーム風"){
+      parts.push("レイアウトは、周囲にフレームのような装飾があるデザインにしてください。");
+    }
+    if(state.text === "文字なし"){
+      parts.push("文字は入れないでください。");
+    }else if(state.text === "短い英語の一言"){
+      parts.push("短い英語の一言を、デザインになじむ形で入れてください。");
+    }else if(state.text === "前向きな日本語の一言"){
+      parts.push("前向きな日本語の一言を、デザインになじむ形で入れてください。");
+    }
+    if(state.style !== "おまかせ"){
+      parts.push("仕上がりは「" + state.style + "」でお願いします。");
+    }
+    if(state.layout === "下半分にモチーフ（上は時計用に余白）"){
+      parts.push("上の方は時計が重なるため、上の3分の1ほどは背景だけにして、重要な要素は絶対に上部に置かないでください。");
+    }
+    parts.push("スマホの壁紙用に、縦長のイラストを1枚生成してください。上の方には時計が表示されるので、重要な要素は中央から下に置いてください。");
+    return parts.join("\n");
+  }
+  function update(){
+    outputEl.value = buildPrompt();
+  }
+  copyBtn.addEventListener("click", function(){
+    const text = outputEl.value;
+    function done(){
+      copyBtn.textContent = "コピーしました";
+      copyBtn.classList.add("copied");
+      clearTimeout(timer);
+      timer = setTimeout(function(){
+        copyBtn.textContent = "コピーする";
+        copyBtn.classList.remove("copied");
+      }, 2000);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){
+        outputEl.select();
+        document.execCommand("copy");
+        done();
+      });
+    }else{
+      outputEl.select();
+      document.execCommand("copy");
+      done();
+    }
+  });
+  render();
+  update();
+})();
+</script>
+</body>
+</html>
