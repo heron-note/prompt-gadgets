@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鍋の具材組み合わせ相談 | プロンプト組み立てガジェット</title>
+<meta name="description" content="スープ・人数・苦手な食材・予算・重視したいことを選ぶだけ。鍋の具材の組み合わせを頼むプロンプトが組み上がります。">
+<meta property="og:title" content="鍋の具材組み合わせ相談">
+<meta property="og:description" content="スープ・人数・苦手な食材・予算・重視したいことを選ぶだけ。鍋の具材の組み合わせを頼むプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og/032-nabe-v1.jpg">
+<style>
+  :root {
+    --bg-cream: #fdf8f0;
+    --card-bg: #ffffff;
+    --text-main: #3d332a;
+    --text-sub: #736558;
+    --accent: #e67e22;
+    --accent-dark: #c96412;
+    --accent-soft: #fff2e3;
+    --border: #eadfd0;
+    --btn-bg: #faf5ee;
+    --btn-hover: #f5e8d8;
+    --radius: 16px;
+    --shadow: 0 4px 14px rgba(102, 74, 40, 0.07);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-cream);
+    color: var(--text-main);
+    font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "BIZ UDGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+    line-height: 1.6;
+    padding: 20px 14px 48px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 8px 4px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    border: 1px solid #f7d9b8;
+  }
+
+  h1 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .lead {
+    font-size: 0.94rem;
+    color: var(--text-sub);
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 20px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+
+  .q-header {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .q-num {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .q-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .q-note {
+    font-size: 0.78rem;
+    color: var(--text-sub);
+    margin-left: auto;
+  }
+
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .opt-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--btn-bg);
+    color: var(--text-main);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 14px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .opt-btn:hover {
+    background: var(--btn-hover);
+    border-color: #dec9ae;
+  }
+
+  .opt-btn:active {
+    transform: scale(0.97);
+  }
+
+  .opt-btn.selected {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent-dark);
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(230, 126, 34, 0.28);
+  }
+
+  .result-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 20px 18px;
+    margin-top: 22px;
+    box-shadow: var(--shadow);
+    border: 2px solid #f5d3ac;
+  }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .result-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--accent-dark);
+  }
+
+  .prompt-area {
+    width: 100%;
+    min-height: 250px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: #fffcf7;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    resize: vertical;
+    outline: none;
+  }
+
+  .prompt-area:focus {
+    border-color: var(--accent);
+  }
+
+  .actions {
+    margin-top: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .copy-btn {
+    flex: 1;
+    min-width: 180px;
+    background: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(230, 126, 34, 0.3);
+    transition: background-color 0.15s ease, transform 0.08s ease;
+  }
+
+  .copy-btn:hover {
+    background: var(--accent-dark);
+  }
+
+  .copy-btn:active {
+    transform: scale(0.98);
+  }
+
+  .copy-btn.copied {
+    background: #2e8b57;
+    box-shadow: 0 3px 10px rgba(46, 139, 87, 0.28);
+  }
+
+  .reset-btn {
+    background: var(--btn-bg);
+    color: var(--text-sub);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .reset-btn:hover {
+    background: var(--btn-hover);
+  }
+
+  .copy-status {
+    font-size: 0.85rem;
+    color: #2e8b57;
+    font-weight: 700;
+    min-height: 1.2em;
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  @media (max-width: 480px) {
+    body {
+      padding: 14px 10px 36px;
+    }
+    h1 {
+      font-size: 1.32rem;
+    }
+    .card, .result-card {
+      padding: 16px 14px;
+    }
+    .opt-btn {
+      padding: 8px 12px;
+      font-size: 0.88rem;
+    }
+    .q-note {
+      margin-left: 0;
+      width: 100%;
+    }
+    .actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .reset-btn {
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">プロンプト組み立てガジェット 032</div>
+    <h1>鍋の具材組み合わせ相談</h1>
+    <p class="lead">スープ・人数・苦手な食材・予算・重視したいことを選ぶだけ。鍋の具材の組み合わせを頼むプロンプトが組み上がります。</p>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="q1-label">
+      <div class="q-header">
+        <span class="q-num">Q1</span>
+        <h2 class="q-title" id="q1-label">スープの系統</h2>
+        <span class="q-note">1つ選択</span>
+      </div>
+      <div class="options" data-q="q1" data-type="single"></div>
+    </section>
+
+    <section class="card" aria-labelledby="q2-label">
+      <div class="q-header">
+        <span class="q-num">Q2</span>
+        <h2 class="q-title" id="q2-label">人数</h2>
+        <span class="q-note">1つ選択</span>
+      </div>
+      <div class="options" data-q="q2" data-type="single"></div>
+    </section>
+
+    <section class="card" aria-labelledby="q3-label">
+      <div class="q-header">
+        <span class="q-num">Q3</span>
+        <h2 class="q-title" id="q3-label">苦手・避けたい食材</h2>
+        <span class="q-note">複数選択可（「特になし」は排他）</span>
+      </div>
+      <div class="options" data-q="q3" data-type="multi" data-exclusive="特になし"></div>
+    </section>
+
+    <section class="card" aria-labelledby="q4-label">
+      <div class="q-header">
+        <span class="q-num">Q4</span>
+        <h2 class="q-title" id="q4-label">予算</h2>
+        <span class="q-note">1つ選択</span>
+      </div>
+      <div class="options" data-q="q4" data-type="single"></div>
+    </section>
+
+    <section class="card" aria-labelledby="q5-label">
+      <div class="q-header">
+        <span class="q-num">Q5</span>
+        <h2 class="q-title" id="q5-label">重視したいこと</h2>
+        <span class="q-note">複数選択可（「特になし」は排他）</span>
+      </div>
+      <div class="options" data-q="q5" data-type="multi" data-exclusive="特になし"></div>
+    </section>
+
+    <section class="result-card" aria-labelledby="result-label">
+      <div class="result-header">
+        <h2 class="result-title" id="result-label">できあがったプロンプト</h2>
+      </div>
+      <textarea id="promptOutput" class="prompt-area" readonly aria-label="生成されたプロンプト"></textarea>
+      <div class="actions">
+        <button type="button" id="copyBtn" class="copy-btn">コピーする</button>
+        <button type="button" id="resetBtn" class="reset-btn">初期状態に戻す</button>
+      </div>
+      <div id="copyStatus" class="copy-status" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var QUESTIONS = {
+    q1: [
+      "醤油ベース", "味噌ベース", "塩ベース", "豆乳", "キムチ",
+      "トマト", "カレー", "すき焼き風", "水炊き", "おまかせ"
+    ],
+    q2: [
+      "1人", "2人", "3〜4人", "5人以上"
+    ],
+    q3: [
+      "辛いもの", "内臓系", "きのこ", "魚介", "肉全般", "特になし"
+    ],
+    q4: [
+      "1,000円まで", "2,000円まで", "3,000円まで", "気にしない"
+    ],
+    q5: [
+      "野菜たっぷり", "ボリューム", "ヘルシー", "子どもも食べやすい", "締めまで楽しむ", "特になし"
+    ]
+  };
+
+  var INITIAL_STATE = {
+    q1: "醤油ベース",
+    q2: "2人",
+    q3: ["特になし"],
+    q4: "2,000円まで",
+    q5: ["特になし"]
+  };
+
+  var state = cloneState(INITIAL_STATE);
+
+  function cloneState(src) {
+    return {
+      q1: src.q1,
+      q2: src.q2,
+      q3: src.q3.slice(),
+      q4: src.q4,
+      q5: src.q5.slice()
+    };
+  }
+
+  function renderButtons() {
+    var containers = document.querySelectorAll(".options");
+    for (var i = 0; i < containers.length; i++) {
+      var container = containers[i];
+      var qKey = container.getAttribute("data-q");
+      var qType = container.getAttribute("data-type");
+      var exclusive = container.getAttribute("data-exclusive");
+      var items = QUESTIONS[qKey];
+      container.innerHTML = "";
+
+      for (var j = 0; j < items.length; j++) {
+        var label = items[j];
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = label;
+        btn.setAttribute("data-value", label);
+
+        var isSelected = (qType === "single")
+          ? (state[qKey] === label)
+          : (state[qKey].indexOf(label) !== -1);
+
+        if (isSelected) {
+          btn.classList.add("selected");
+          btn.setAttribute("aria-pressed", "true");
+        } else {
+          btn.setAttribute("aria-pressed", "false");
+        }
+
+        btn.addEventListener("click", createHandler(qKey, qType, exclusive, label));
+        container.appendChild(btn);
+      }
+    }
+  }
+
+  function createHandler(qKey, qType, exclusive, label) {
+    return function () {
+      if (qType === "single") {
+        state[qKey] = label;
+      } else {
+        var arr = state[qKey];
+        if (label === exclusive) {
+          state[qKey] = [exclusive];
+        } else {
+          var next = [];
+          for (var i = 0; i < arr.length; i++) {
+            if (arr[i] !== exclusive) {
+              next.push(arr[i]);
+            }
+          }
+          var idx = next.indexOf(label);
+          if (idx !== -1) {
+            next.splice(idx, 1);
+          } else {
+            next.push(label);
+          }
+          if (next.length === 0) {
+            next = [exclusive];
+          }
+          state[qKey] = next;
+        }
+      }
+      renderButtons();
+      updatePrompt();
+      clearCopyFeedback();
+    };
+  }
+
+  function buildPrompt() {
+    var lines = [];
+    lines.push("次の条件をもとに、鍋の具材の組み合わせを提案してください。");
+    lines.push("");
+    lines.push("【条件】");
+    lines.push("・スープの系統：" + (state.q1 === "おまかせ" ? "おまかせ（おすすめのスープを1つ選んでください）" : state.q1));
+    lines.push("・人数：" + state.q2);
+    if (!(state.q3.length === 1 && state.q3[0] === "特になし")) {
+      lines.push("・苦手・避けたい食材：" + state.q3.join("、"));
+    }
+    lines.push("・予算：" + state.q4);
+    if (!(state.q5.length === 1 && state.q5[0] === "特になし")) {
+      lines.push("・重視したいこと：" + state.q5.join("、"));
+    }
+    lines.push("");
+    lines.push("【出力してほしい内容】");
+    lines.push("上記の条件に合う内容を、縦長4:5の画像レポート形式で作成してください。");
+    lines.push("以下の項目を分かりやすく整理して入れてください。");
+    lines.push("1. 鍋の具材の組み合わせ（肉・魚介・野菜・きのこ・豆腐類などの分類別）");
+    lines.push("2. 分量の目安（人数分）");
+    lines.push("3. 締めのおすすめ");
+    lines.push("4. 買い物リスト");
+    lines.push("");
+    lines.push("【作成上の注意】");
+    lines.push("・文字は大きく読みやすく、誤字のないように作成してください。");
+    lines.push("・食物アレルギーや体質については断定せず、気になる食材がある場合は各自で確認してください。");
+
+    return lines.join("\n");
+  }
+
+  var promptOutput = document.getElementById("promptOutput");
+  var copyBtn = document.getElementById("copyBtn");
+  var resetBtn = document.getElementById("resetBtn");
+  var copyStatus = document.getElementById("copyStatus");
+  var copyTimer = null;
+
+  function updatePrompt() {
+    promptOutput.value = buildPrompt();
+  }
+
+  function clearCopyFeedback() {
+    if (copyTimer) {
+      clearTimeout(copyTimer);
+      copyTimer = null;
+    }
+    copyBtn.textContent = "コピーする";
+    copyBtn.classList.remove("copied");
+    copyStatus.textContent = "";
+  }
+
+  function showCopiedFeedback() {
+    copyBtn.textContent = "コピーしました！";
+    copyBtn.classList.add("copied");
+    copyStatus.textContent = "クリップボードにコピーしました。";
+    if (copyTimer) {
+      clearTimeout(copyTimer);
+    }
+    copyTimer = setTimeout(clearCopyFeedback, 2400);
+  }
+
+  function fallbackCopy(text) {
+    var temp = document.createElement("textarea");
+    temp.value = text;
+    temp.setAttribute("readonly", "");
+    temp.style.position = "fixed";
+    temp.style.left = "-9999px";
+    document.body.appendChild(temp);
+    temp.select();
+    temp.setSelectionRange(0, text.length);
+    var ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(temp);
+    if (ok) {
+      showCopiedFeedback();
+    } else {
+      copyStatus.textContent = "自動コピーできませんでした。テキストを選択してコピーしてください。";
+    }
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var text = promptOutput.value;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showCopiedFeedback, function () {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  resetBtn.addEventListener("click", function () {
+    state = cloneState(INITIAL_STATE);
+    renderButtons();
+    updatePrompt();
+    clearCopyFeedback();
+  });
+
+  renderButtons();
+  updatePrompt();
+})();
+</script>
+</body>
+</html>
