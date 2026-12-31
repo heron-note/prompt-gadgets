@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>不用品の売る・捨てる・譲る判断</title>
+<meta property="og:title" content="不用品の売る・捨てる・譲る判断">
+<meta property="og:description" content="品目・状態・手間・量・大事にしたいことを選ぶだけ。不用品の振り分けを頼むプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/022-fuyouhin.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/022-fuyouhin-v2.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="不用品の売る・捨てる・譲る判断">
+<meta name="twitter:description" content="品目・状態・手間・量・大事にしたいことを選ぶだけ。不用品の振り分けを頼むプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/022-fuyouhin-v2.jpg">
+
+<style>
+  :root{
+    --bg:#f7f1e6;
+    --bg2:#efe3cf;
+    --ink:#3d2f23;
+    --sub:#7a6a58;
+    --card:#fffdf8;
+    --line:#e4d5bd;
+    --brown:#8b5e3c;
+    --brown2:#a67c52;
+    --beige:#f3e8d3;
+    --accent:#b7794b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);
+    min-height:100vh;
+    line-height:1.65;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:26px 16px 48px}
+  header{text-align:center;margin-bottom:20px}
+  h1{font-size:clamp(1.45rem,5.5vw,2rem);margin:0 0 10px;color:#5b3a21;letter-spacing:.02em}
+  .desc{margin:0;color:var(--sub)}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:18px;
+    margin:14px 0;
+    box-shadow:0 6px 20px rgba(120,90,50,.10);
+  }
+  .q-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .q-no{
+    background:var(--brown);color:#fff;
+    font-weight:700;font-size:.8rem;
+    padding:3px 10px;border-radius:999px;
+  }
+  .q-title{font-weight:700;font-size:1.05rem}
+  .q-note{font-size:.82rem;color:var(--sub)}
+  .options{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{
+    font-family:inherit;font-size:.95rem;
+    padding:9px 14px;border-radius:999px;
+    border:1.5px solid #d9c6a8;
+    background:#fbf6ec;color:var(--ink);
+    cursor:pointer;transition:.15s;
+  }
+  .opt:hover{border-color:var(--brown2);background:#f3e8d3}
+  .opt.selected{
+    background:var(--brown);border-color:var(--brown);
+    color:#fff;font-weight:700;
+    box-shadow:0 4px 14px rgba(139,94,60,.35);
+  }
+  .result h2{margin:0 0 10px;font-size:1.1rem;color:#5b3a21}
+  textarea{
+    width:100%;min-height:200px;resize:vertical;
+    font-family:inherit;font-size:.98rem;line-height:1.8;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:14px;
+    padding:14px;background:#fffaf0;
+  }
+  textarea:focus{outline:3px solid #e8d5b5;border-color:var(--brown2)}
+  .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .copy-btn{
+    font-family:inherit;font-size:1rem;font-weight:700;color:#fff;
+    border:none;border-radius:999px;padding:12px 22px;cursor:pointer;
+    background:linear-gradient(135deg,var(--brown),var(--brown2));
+    box-shadow:0 6px 18px rgba(139,94,60,.30);
+    transition:.15s;
+  }
+  .copy-btn:hover{transform:translateY(-1px)}
+  .copy-btn.copied{background:linear-gradient(135deg,#4d8a68,#6aa584)}
+  .usage{margin:0;color:var(--sub);font-size:.9rem}
+  @media (max-width:520px){
+    .wrap{padding:18px 12px 36px}
+    .card{padding:15px}
+    .opt{font-size:.9rem;padding:8px 12px}
+    .row{flex-direction:column;align-items:stretch}
+    .copy-btn{width:100%}
+    .usage{text-align:center}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>不用品の売る・捨てる・譲る判断</h1>
+      <p class="desc">品目・状態・手間・量・大事にしたいことを選ぶだけ。不用品の振り分けを頼むプロンプトが組み上がります。</p>
+    </header>
+    <main id="questions"></main>
+    <section class="card result">
+      <h2>📦 組み上がったプロンプト</h2>
+      <textarea id="output" readonly></textarea>
+      <div class="row">
+        <button class="copy-btn" id="copyBtn" type="button">コピーする</button>
+        <p class="usage">組み上がったプロンプトをコピーして、AIチャットに貼って使ってください。</p>
+      </div>
+    </section>
+  </div>
+<script>
+(function(){
+  const QUESTIONS = [
+    {id:"item", no:"Q1", title:"品目", multi:false, options:["衣類","本・雑誌","家電","家具","食器・調理器具","おもちゃ・ゲーム","バッグ・靴","趣味用品","子供用品","その他日用品"]},
+    {id:"condition", no:"Q2", title:"状態", multi:false, options:["新品・未使用","きれい","普通","汚れ・傷あり","壊れている"]},
+    {id:"effort", no:"Q3", title:"かけられる手間", multi:false, options:["手間をかけても高く売りたい","少しの手間ならよい","手間ゼロで処分したい"]},
+    {id:"amount", no:"Q4", title:"量と置き場所", multi:false, options:["数点だけ","段ボール1箱分くらい","部屋の一角を占領している"]},
+    {id:"values", no:"Q5", title:"判断で大事にしたいこと", multi:true, options:["お金になるか","早く片付くか","捨てる罪悪感の少なさ","送料や手数料の安さ","思い出への配慮","特になし"]}
+  ];
+  const state = {
+    item:"衣類",
+    condition:"きれい",
+    effort:"少しの手間ならよい",
+    amount:"数点だけ",
+    values:["早く片付くか"]
+  };
+  const questionsEl = document.getElementById("questions");
+  const outputEl = document.getElementById("output");
+  const copyBtn = document.getElementById("copyBtn");
+  let timer = null;
+  function render(){
+    questionsEl.innerHTML = "";
+    QUESTIONS.forEach(function(q){
+      const section = document.createElement("section");
+      section.className = "card";
+      const head = document.createElement("div");
+      head.className = "q-head";
+      head.innerHTML =
+        '<span class="q-no">' + q.no + '</span>' +
+        '<span class="q-title">' + q.title + '</span>' +
+        '<span class="q-note">' + (q.multi ? "複数選択OK" : "1つ選択") + '</span>';
+      section.appendChild(head);
+      const opts = document.createElement("div");
+      opts.className = "options";
+      q.options.forEach(function(opt){
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt";
+        btn.textContent = opt;
+        const selected = q.multi ? state[q.id].includes(opt) : state[q.id] === opt;
+        if(selected) btn.classList.add("selected");
+        btn.setAttribute("aria-pressed", selected ? "true" : "false");
+        btn.addEventListener("click", function(){
+          if(q.multi){
+            if(opt === "特になし"){
+              state[q.id] = ["特になし"];
+            }else{
+              let cur = state[q.id].filter(function(v){ return v !== "特になし"; });
+              const i = cur.indexOf(opt);
+              if(i >= 0) cur.splice(i, 1); else cur.push(opt);
+              state[q.id] = cur.length ? cur : ["特になし"];
+            }
+          }else{
+            state[q.id] = opt;
+          }
+          render();
+          update();
+        });
+        opts.appendChild(btn);
+      });
+      section.appendChild(opts);
+      questionsEl.appendChild(section);
+    });
+  }
+  function buildPrompt(){
+    const lines = [];
+    lines.push("不用品を、売る／捨てる／譲る／保管に振り分けてください。");
+    lines.push("品目は「" + state.item + "」で、状態は「" + state.condition + "」です。");
+    lines.push("かけられる手間は「" + state.effort + "」で、量と置き場所は「" + state.amount + "」です。");
+    const values = state.values.filter(function(v){ return v !== "特になし"; });
+    if(values.length){
+      lines.push("判断で大事にしたいことは「" + values.join("、") + "」です。");
+    }
+    lines.push("それぞれの振り分け先について、理由と次に取るべき行動を簡潔に教えてください。");
+    lines.push("相場は目安として書いてください。");
+    lines.push("結果は、振り分け表の形で、縦長（4:5）の画像レポートにしてください。文字は大きく読みやすく、誤字のないようにしてください。");
+    return lines.join("\n");
+  }
+  function update(){
+    outputEl.value = buildPrompt();
+  }
+  copyBtn.addEventListener("click", function(){
+    const text = outputEl.value;
+    function done(){
+      copyBtn.textContent = "コピーしました";
+      copyBtn.classList.add("copied");
+      clearTimeout(timer);
+      timer = setTimeout(function(){
+        copyBtn.textContent = "コピーする";
+        copyBtn.classList.remove("copied");
+      }, 2000);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){
+        outputEl.select();
+        document.execCommand("copy");
+        done();
+      });
+    }else{
+      outputEl.select();
+      document.execCommand("copy");
+      done();
+    }
+  });
+  render();
+  update();
+})();
+</script>
+</body>
+</html>
