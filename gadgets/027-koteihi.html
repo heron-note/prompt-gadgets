@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>固定費見直しチェックリスト</title>
+<meta property="og:title" content="固定費見直しチェックリスト">
+<meta property="og:description" content="契約中のサービス・家族構成・見直したい項目・苦手なことを選ぶだけ。固定費の見直しを頼むプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/027-koteihi.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/027-koteihi-v1.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="固定費見直しチェックリスト">
+<meta name="twitter:description" content="契約中のサービス・家族構成・見直したい項目・苦手なことを選ぶだけ。固定費の見直しを頼むプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/027-koteihi-v1.jpg">
+
+<style>
+  :root{
+    --bg:#eefaf3;
+    --bg2:#dcf5e6;
+    --ink:#1f3d2b;
+    --sub:#5f7a68;
+    --card:#ffffff;
+    --line:#c8e6d5;
+    --green:#2e9e6b;
+    --green2:#5cc79a;
+    --mint:#e6f7ee;
+    --chip-line:#a9dcc0;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);
+    min-height:100vh;
+    line-height:1.65;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:26px 16px 48px}
+  header{text-align:center;margin-bottom:20px}
+  h1{font-size:clamp(1.45rem,5.5vw,2rem);margin:0 0 10px;color:#1d6b43;letter-spacing:.02em}
+  .desc{margin:0;color:var(--sub)}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:18px;
+    margin:14px 0;
+    box-shadow:0 6px 20px rgba(40,120,80,.10);
+  }
+  .q-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .q-no{
+    background:var(--green);color:#fff;
+    font-weight:700;font-size:.8rem;
+    padding:3px 10px;border-radius:999px;
+  }
+  .q-title{font-weight:700;font-size:1.05rem}
+  .q-note{font-size:.82rem;color:var(--sub)}
+  .options{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{
+    font-family:inherit;font-size:.95rem;
+    padding:9px 14px;border-radius:999px;
+    border:1.5px solid var(--chip-line);
+    background:var(--mint);color:var(--ink);
+    cursor:pointer;transition:.15s;
+  }
+  .opt:hover{border-color:var(--green);background:#d3f2e2}
+  .opt.selected{
+    background:linear-gradient(135deg,var(--green),var(--green2));border-color:transparent;
+    color:#fff;font-weight:700;
+    box-shadow:0 4px 14px rgba(46,158,107,.35);
+  }
+  .result h2{margin:0 0 10px;font-size:1.1rem;color:#1d6b43}
+  textarea{
+    width:100%;min-height:200px;resize:vertical;
+    font-family:inherit;font-size:.98rem;line-height:1.8;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:14px;
+    padding:14px;background:#f6fdf9;
+  }
+  textarea:focus{outline:3px solid #b8e8cc;border-color:var(--green)}
+  .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .copy-btn{
+    font-family:inherit;font-size:1rem;font-weight:700;color:#fff;
+    border:none;border-radius:999px;padding:12px 22px;cursor:pointer;
+    background:linear-gradient(135deg,var(--green),var(--green2));
+    box-shadow:0 6px 18px rgba(46,158,107,.30);
+    transition:.15s;
+  }
+  .copy-btn:hover{transform:translateY(-1px)}
+  .copy-btn.copied{background:linear-gradient(135deg,#3a7d5d,#5aa584)}
+  .usage{margin:0;color:var(--sub);font-size:.9rem}
+  @media (max-width:520px){
+    .wrap{padding:18px 12px 36px}
+    .card{padding:15px}
+    .opt{font-size:.9rem;padding:8px 12px}
+    .row{flex-direction:column;align-items:stretch}
+    .copy-btn{width:100%}
+    .usage{text-align:center}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🌿 固定費見直しチェックリスト</h1>
+      <p class="desc">契約中のサービス・家族構成・見直したい項目・苦手なことを選ぶだけ。固定費の見直しを頼むプロンプトが組み上がります。</p>
+    </header>
+    <main id="questions"></main>
+    <section class="card result">
+      <h2>✅ 組み上がったプロンプト</h2>
+      <textarea id="output" readonly></textarea>
+      <div class="row">
+        <button class="copy-btn" id="copyBtn" type="button">コピーする</button>
+        <p class="usage">組み上がったプロンプトをコピーして、AIチャットに貼って使ってください。</p>
+      </div>
+    </section>
+  </div>
+<script>
+(function(){
+  const QUESTIONS = [
+    {id:"service", no:"Q1", title:"契約中のサービス", multi:true, options:["スマホ","インターネット回線","動画・音楽サブスク","保険","電気・ガス","ジム・習い事","特になし"]},
+    {id:"family", no:"Q2", title:"家族構成", multi:false, options:["一人暮らし","二人暮らし","家族と同居","おまかせ"]},
+    {id:"review", no:"Q3", title:"見直したい項目", multi:true, options:["料金プラン","使っていないサービスの解約","乗り換え先の比較","契約更新のタイミング","特になし"]},
+    {id:"weak", no:"Q4", title:"苦手なこと", multi:true, options:["電話での手続き","比較が面倒","解約の違約金が心配","特になし"]}
+  ];
+  const state = {
+    service:["スマホ","インターネット回線"],
+    family:"一人暮らし",
+    review:["料金プラン"],
+    weak:["特になし"]
+  };
+  const questionsEl = document.getElementById("questions");
+  const outputEl = document.getElementById("output");
+  const copyBtn = document.getElementById("copyBtn");
+  let timer = null;
+  function render(){
+    questionsEl.innerHTML = "";
+    QUESTIONS.forEach(function(q){
+      const section = document.createElement("section");
+      section.className = "card";
+      const head = document.createElement("div");
+      head.className = "q-head";
+      head.innerHTML =
+        '<span class="q-no">' + q.no + '</span>' +
+        '<span class="q-title">' + q.title + '</span>' +
+        '<span class="q-note">' + (q.multi ? "複数選択OK" : "1つ選択") + '</span>';
+      section.appendChild(head);
+      const opts = document.createElement("div");
+      opts.className = "options";
+      q.options.forEach(function(opt){
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt";
+        btn.textContent = opt;
+        const selected = q.multi ? state[q.id].includes(opt) : state[q.id] === opt;
+        if(selected) btn.classList.add("selected");
+        btn.setAttribute("aria-pressed", selected ? "true" : "false");
+        btn.addEventListener("click", function(){
+          if(q.multi){
+            if(opt === "特になし"){
+              state[q.id] = ["特になし"];
+            }else{
+              let cur = state[q.id].filter(function(v){ return v !== "特になし"; });
+              const i = cur.indexOf(opt);
+              if(i >= 0) cur.splice(i, 1); else cur.push(opt);
+              state[q.id] = cur.length ? cur : ["特になし"];
+            }
+          }else{
+            state[q.id] = opt;
+          }
+          render();
+          update();
+        });
+        opts.appendChild(btn);
+      });
+      section.appendChild(opts);
+      questionsEl.appendChild(section);
+    });
+  }
+  function buildPrompt(){
+    const lines = [];
+    lines.push("固定費を見直すためのチェックリストを作ってください。");
+    const services = state.service.filter(function(v){ return v !== "特になし"; });
+    if(services.length){
+      lines.push("契約中のサービスは「" + services.join("、") + "」です。");
+    }
+    if(state.family !== "おまかせ"){
+      lines.push("家族構成は「" + state.family + "」です。");
+    }
+    const reviews = state.review.filter(function(v){ return v !== "特になし"; });
+    if(reviews.length){
+      lines.push("見直したい項目は「" + reviews.join("、") + "」です。");
+    }
+    const weaks = state.weak.filter(function(v){ return v !== "特になし"; });
+    if(weaks.length){
+      lines.push("苦手なことは「" + weaks.join("、") + "」です。");
+    }
+    lines.push("具体的な金額の断定はせず、確認のしかたを中心に書いてください。");
+    lines.push("この条件に合わせて、見直す順番と確認ポイントをまとめてください。");
+    lines.push("結果は、確認順つきのチェックリストとして、縦長（4:5）の画像レポートにしてください。文字は大きく読みやすく、誤字のないようにしてください。");
+    return lines.join("\n");
+  }
+  function update(){
+    outputEl.value = buildPrompt();
+  }
+  copyBtn.addEventListener("click", function(){
+    const text = outputEl.value;
+    function done(){
+      copyBtn.textContent = "コピーしました";
+      copyBtn.classList.add("copied");
+      clearTimeout(timer);
+      timer = setTimeout(function(){
+        copyBtn.textContent = "コピーする";
+        copyBtn.classList.remove("copied");
+      }, 2000);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){
+        outputEl.select();
+        document.execCommand("copy");
+        done();
+      });
+    }else{
+      outputEl.select();
+      document.execCommand("copy");
+      done();
+    }
+  });
+  render();
+  update();
+})();
+</script>
+</body>
+</html>
