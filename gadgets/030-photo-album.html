@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正月の写真整理・アルバム作り相談</title>
+<meta property="og:title" content="正月の写真整理・アルバム作り相談">
+<meta property="og:description" content="写真の枚数・保存先・共有相手・やりたいこと・かけられる時間を選ぶだけ。写真整理の段取りを頼むプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/030-photo-album.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/030-photo-album-v1.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="正月の写真整理・アルバム作り相談">
+<meta name="twitter:description" content="写真の枚数・保存先・共有相手・やりたいこと・かけられる時間を選ぶだけ。写真整理の段取りを頼むプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/030-photo-album-v1.jpg">
+
+<style>
+  :root {
+    --bg-gradient: linear-gradient(135deg, #fff8e7 0%, #ffe8c2 50%, #ffd699 100%);
+    --card-bg: #ffffff;
+    --primary: #f57c00;
+    --primary-hover: #e65100;
+    --primary-light: #fff3e0;
+    --accent: #fbc02d;
+    --text-main: #4a3520;
+    --text-sub: #7a5c3c;
+    --border-color: #f0d5b0;
+    --selected-bg: #ff9800;
+    --selected-text: #ffffff;
+    --success: #2e7d32;
+    --shadow: 0 8px 24px rgba(245, 124, 0, 0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "BIZ UDPGothic", "Meiryo UI", sans-serif;
+    background: var(--bg-gradient);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 20px 14px 40px;
+    line-height: 1.6;
+  }
+  .container { max-width: 680px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 24px; padding: 12px 8px; }
+  h1 { font-size: 1.6rem; color: #c65100; margin-bottom: 10px; letter-spacing: 0.02em; }
+  .description { font-size: 0.95rem; color: var(--text-sub); background: rgba(255, 255, 255, 0.75); padding: 10px 16px; border-radius: 16px; display: inline-block; }
+  .card { background: var(--card-bg); border-radius: 20px; padding: 20px; margin-bottom: 18px; box-shadow: var(--shadow); border: 2px solid #ffe0b2; }
+  .question-title { font-size: 1.05rem; font-weight: bold; color: #d86400; margin-bottom: 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .badge { font-size: 0.75rem; font-weight: normal; background: #fff3e0; color: #e65100; padding: 2px 10px; border-radius: 999px; border: 1px solid #ffcc80; }
+  .options { display: flex; flex-wrap: wrap; gap: 10px; }
+  .opt-btn { font-family: inherit; font-size: 0.95rem; padding: 10px 16px; border-radius: 999px; border: 2px solid var(--border-color); background: #fffaf2; color: var(--text-main); cursor: pointer; transition: all 0.18s ease; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .opt-btn:hover { border-color: var(--primary); background: var(--primary-light); transform: translateY(-1px); }
+  .opt-btn.selected { background: linear-gradient(135deg, #ffa726, #f57c00); color: var(--selected-text); border-color: #e65100; font-weight: bold; box-shadow: 0 3px 10px rgba(245, 124, 0, 0.28); }
+  .output-card { background: #fffdf9; border: 2px solid #ffb74d; }
+  .output-label { font-size: 1.05rem; font-weight: bold; color: #c65100; margin-bottom: 10px; }
+  textarea { width: 100%; min-height: 170px; padding: 14px; border-radius: 14px; border: 2px solid var(--border-color); background: #ffffff; color: var(--text-main); font-family: inherit; font-size: 0.95rem; line-height: 1.65; resize: vertical; outline: none; transition: border-color 0.2s; }
+  textarea:focus { border-color: var(--primary); }
+  .actions { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .copy-btn { width: 100%; max-width: 280px; font-family: inherit; font-size: 1.05rem; font-weight: bold; padding: 13px 24px; border: none; border-radius: 999px; background: linear-gradient(135deg, #ffb300, #f57c00); color: #ffffff; cursor: pointer; box-shadow: 0 4px 14px rgba(245, 124, 0, 0.35); transition: all 0.18s ease; }
+  .copy-btn:hover { background: linear-gradient(135deg, #ffa000, #e65100); transform: translateY(-1px); }
+  .copy-btn:active { transform: translateY(1px); }
+  .copy-btn.copied { background: linear-gradient(135deg, #43a047, #2e7d32); box-shadow: 0 4px 14px rgba(46, 125, 50, 0.3); }
+  .usage { font-size: 0.88rem; color: var(--text-sub); text-align: center; margin-top: 4px; }
+  @media (max-width: 480px) {
+    body { padding: 14px 10px 32px; }
+    h1 { font-size: 1.35rem; }
+    .card { padding: 16px; border-radius: 16px; }
+    .opt-btn { font-size: 0.9rem; padding: 9px 13px; }
+    textarea { font-size: 0.9rem; min-height: 190px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>正月の写真整理・アルバム作り相談</h1>
+    <p class="description">写真の枚数・保存先・共有相手・やりたいこと・かけられる時間を選ぶだけ。写真整理の段取りを頼むプロンプトが組み上がります。</p>
+  </header>
+  <main>
+    <section class="card" data-q="q1">
+      <div class="question-title"><span>Q1 写真の枚数</span><span class="badge">1つ選択</span></div>
+      <div class="options" data-type="single" data-key="q1">
+        <button type="button" class="opt-btn selected" data-val="50枚くらい">50枚くらい</button>
+        <button type="button" class="opt-btn" data-val="200枚くらい">200枚くらい</button>
+        <button type="button" class="opt-btn" data-val="1000枚以上">1000枚以上</button>
+        <button type="button" class="opt-btn" data-val="分からない">分からない</button>
+      </div>
+    </section>
+    <section class="card" data-q="q2">
+      <div class="question-title"><span>Q2 保存先</span><span class="badge">複数選択可</span></div>
+      <div class="options" data-type="multi" data-key="q2">
+        <button type="button" class="opt-btn selected" data-val="スマホの中だけ">スマホの中だけ</button>
+        <button type="button" class="opt-btn" data-val="パソコン">パソコン</button>
+        <button type="button" class="opt-btn" data-val="クラウド">クラウド</button>
+        <button type="button" class="opt-btn" data-val="外付けドライブ・SD">外付けドライブ・SD</button>
+        <button type="button" class="opt-btn" data-val="特になし">特になし</button>
+      </div>
+    </section>
+    <section class="card" data-q="q3">
+      <div class="question-title"><span>Q3 共有相手</span><span class="badge">複数選択可</span></div>
+      <div class="options" data-type="multi" data-key="q3">
+        <button type="button" class="opt-btn selected" data-val="家族">家族</button>
+        <button type="button" class="opt-btn" data-val="親戚">親戚</button>
+        <button type="button" class="opt-btn" data-val="友人">友人</button>
+        <button type="button" class="opt-btn" data-val="共有しない">共有しない</button>
+        <button type="button" class="opt-btn" data-val="特になし">特になし</button>
+      </div>
+    </section>
+    <section class="card" data-q="q4">
+      <div class="question-title"><span>Q4 やりたいこと</span><span class="badge">複数選択可</span></div>
+      <div class="options" data-type="multi" data-key="q4">
+        <button type="button" class="opt-btn selected" data-val="ベストショット選び">ベストショット選び</button>
+        <button type="button" class="opt-btn" data-val="日付順の整理">日付順の整理</button>
+        <button type="button" class="opt-btn" data-val="アルバム・フォトブック化">アルバム・フォトブック化</button>
+        <button type="button" class="opt-btn" data-val="バックアップ">バックアップ</button>
+        <button type="button" class="opt-btn" data-val="特になし">特になし</button>
+      </div>
+    </section>
+    <section class="card" data-q="q5">
+      <div class="question-title"><span>Q5 かけられる時間</span><span class="badge">1つ選択</span></div>
+      <div class="options" data-type="single" data-key="q5">
+        <button type="button" class="opt-btn selected" data-val="30分">30分</button>
+        <button type="button" class="opt-btn" data-val="半日">半日</button>
+        <button type="button" class="opt-btn" data-val="数日に分けて">数日に分けて</button>
+      </div>
+    </section>
+    <section class="card output-card">
+      <div class="output-label">組み上がったプロンプト</div>
+      <textarea id="promptOutput" readonly aria-label="組み上がったプロンプト"></textarea>
+      <div class="actions">
+        <button type="button" id="copyBtn" class="copy-btn">コピーする</button>
+        <p class="usage">組み上がったプロンプトをコピーして、AIチャットに貼って使ってください。</p>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+  (function () {
+    const state = { q1: "50枚くらい", q2: ["スマホの中だけ"], q3: ["家族"], q4: ["ベストショット選び"], q5: "30分" };
+    const outputEl = document.getElementById("promptOutput");
+    const copyBtn = document.getElementById("copyBtn");
+    function updatePrompt() {
+      const parts = [];
+      parts.push("正月に撮った写真の整理・アルバム作りについて相談したいです。");
+      const details = [];
+      if (state.q1) { details.push("写真の枚数は「" + state.q1 + "」です。"); }
+      const q2Filtered = state.q2.filter(function (v) { return v !== "特になし"; });
+      if (q2Filtered.length > 0) { details.push("現在の保存先は「" + q2Filtered.join("・") + "」です。"); }
+      const q3Filtered = state.q3.filter(function (v) { return v !== "特になし"; });
+      if (q3Filtered.length > 0) {
+        if (q3Filtered.length === 1 && q3Filtered[0] === "共有しない") { details.push("写真は誰にも共有しない予定です。"); }
+        else { details.push("共有相手は「" + q3Filtered.join("・") + "」を想定しています。"); }
+      }
+      const q4Filtered = state.q4.filter(function (v) { return v !== "特になし"; });
+      if (q4Filtered.length > 0) { details.push("やりたいことは「" + q4Filtered.join("・") + "」です。"); }
+      if (state.q5) { details.push("かけられる時間は「" + state.q5 + "」です。"); }
+      if (details.length > 0) { parts.push(details.join("")); }
+      parts.push("この条件に合わせて、無理なく進められる写真整理の段取りを分かりやすく提案してください。");
+      parts.push("結果は、手順つきの段取り表として、縦長（4:5）の画像レポートにしてください。文字は大きく読みやすく、誤字のないようにしてください。");
+      outputEl.value = parts.join("\n\n");
+    }
+    document.querySelectorAll(".options").forEach(function (group) {
+      const type = group.getAttribute("data-type");
+      const key = group.getAttribute("data-key");
+      group.addEventListener("click", function (e) {
+        const btn = e.target.closest(".opt-btn");
+        if (!btn) return;
+        const val = btn.getAttribute("data-val");
+        if (type === "single") {
+          group.querySelectorAll(".opt-btn").forEach(function (b) { b.classList.remove("selected"); });
+          btn.classList.add("selected");
+          state[key] = val;
+        } else {
+          if (val === "特になし") {
+            const isAlreadySelected = btn.classList.contains("selected");
+            group.querySelectorAll(".opt-btn").forEach(function (b) { b.classList.remove("selected"); });
+            if (!isAlreadySelected) { btn.classList.add("selected"); state[key] = ["特になし"]; } else { state[key] = []; }
+          } else {
+            const noneBtn = group.querySelector('.opt-btn[data-val="特になし"]');
+            if (noneBtn) { noneBtn.classList.remove("selected"); }
+            btn.classList.toggle("selected");
+            const selectedVals = [];
+            group.querySelectorAll(".opt-btn.selected").forEach(function (b) { selectedVals.push(b.getAttribute("data-val")); });
+            state[key] = selectedVals;
+          }
+        }
+        updatePrompt();
+      });
+    });
+    copyBtn.addEventListener("click", function () {
+      const text = outputEl.value;
+      if (!text) return;
+      function showCopied() {
+        copyBtn.textContent = "コピーしました";
+        copyBtn.classList.add("copied");
+        setTimeout(function () { copyBtn.textContent = "コピーする"; copyBtn.classList.remove("copied"); }, 2000);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showCopied).catch(function () { fallbackCopy(text, showCopied); });
+      } else { fallbackCopy(text, showCopied); }
+    });
+    function fallbackCopy(text, onSuccess) {
+      outputEl.select();
+      outputEl.setSelectionRange(0, text.length);
+      try { document.execCommand("copy"); onSuccess(); } catch (err) { alert("コピーに失敗しました。テキストエリアから手動でコピーしてください。"); }
+      if (window.getSelection) { window.getSelection().removeAllRanges(); }
+    }
+    updatePrompt();
+  })();
+</script>
+</body>
+</html>
