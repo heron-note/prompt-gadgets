@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>福袋・初売りの買い物判断チェック</title>
+<meta property="og:title" content="福袋・初売りの買い物判断チェック">
+<meta property="og:description" content="予算・ジャンル・使わないもの・買い方を選ぶだけ。買う／見送るの判断を頼むプロンプトが組み上がります。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heron-note.github.io/prompt-gadgets/gadgets/026-fukubukuro.html">
+<meta property="og:image" content="https://heron-note.github.io/prompt-gadgets/og/026-fukubukuro-v1.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="福袋・初売りの買い物判断チェック">
+<meta name="twitter:description" content="予算・ジャンル・使わないもの・買い方を選ぶだけ。買う／見送るの判断を頼むプロンプトが組み上がります。">
+<meta name="twitter:image" content="https://heron-note.github.io/prompt-gadgets/og/026-fukubukuro-v1.jpg">
+
+<style>
+  :root{
+    --bg:#fff0f0;
+    --bg2:#ffe3e3;
+    --ink:#4a2323;
+    --sub:#8a5a5a;
+    --card:#fffafa;
+    --line:#f5c6c6;
+    --red:#d92b3a;
+    --red2:#f26d7d;
+    --pink:#fde8ec;
+    --chip:#fff0f2;
+    --chip-line:#f2b8c0;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);
+    min-height:100vh;
+    line-height:1.65;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:26px 16px 48px}
+  header{text-align:center;margin-bottom:20px}
+  h1{font-size:clamp(1.45rem,5.5vw,2rem);margin:0 0 10px;color:#a81e2b;letter-spacing:.02em}
+  .desc{margin:0;color:var(--sub)}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:18px;
+    margin:14px 0;
+    box-shadow:0 6px 20px rgba(180,60,60,.10);
+  }
+  .q-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .q-no{
+    background:var(--red);color:#fff;
+    font-weight:700;font-size:.8rem;
+    padding:3px 10px;border-radius:999px;
+  }
+  .q-title{font-weight:700;font-size:1.05rem}
+  .q-note{font-size:.82rem;color:var(--sub)}
+  .options{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{
+    font-family:inherit;font-size:.95rem;
+    padding:9px 14px;border-radius:999px;
+    border:1.5px solid var(--chip-line);
+    background:var(--chip);color:var(--ink);
+    cursor:pointer;transition:.15s;
+  }
+  .opt:hover{border-color:var(--red2);background:#ffe0e4}
+  .opt.selected{
+    background:linear-gradient(135deg,var(--red),var(--red2));border-color:transparent;
+    color:#fff;font-weight:700;
+    box-shadow:0 4px 14px rgba(217,43,58,.35);
+  }
+  .result h2{margin:0 0 10px;font-size:1.1rem;color:#a81e2b}
+  textarea{
+    width:100%;min-height:200px;resize:vertical;
+    font-family:inherit;font-size:.98rem;line-height:1.8;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:14px;
+    padding:14px;background:#fff8f8;
+  }
+  textarea:focus{outline:3px solid #f8c8ce;border-color:var(--red2)}
+  .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .copy-btn{
+    font-family:inherit;font-size:1rem;font-weight:700;color:#fff;
+    border:none;border-radius:999px;padding:12px 22px;cursor:pointer;
+    background:linear-gradient(135deg,var(--red),var(--red2));
+    box-shadow:0 6px 18px rgba(217,43,58,.30);
+    transition:.15s;
+  }
+  .copy-btn:hover{transform:translateY(-1px)}
+  .copy-btn.copied{background:linear-gradient(135deg,#4d8a68,#6aa584)}
+  .usage{margin:0;color:var(--sub);font-size:.9rem}
+  @media (max-width:520px){
+    .wrap{padding:18px 12px 36px}
+    .card{padding:15px}
+    .opt{font-size:.9rem;padding:8px 12px}
+    .row{flex-direction:column;align-items:stretch}
+    .copy-btn{width:100%}
+    .usage{text-align:center}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🎍 福袋・初売りの買い物判断チェック</h1>
+      <p class="desc">予算・ジャンル・使わないもの・買い方を選ぶだけ。買う／見送るの判断を頼むプロンプトが組み上がります。</p>
+    </header>
+    <main id="questions"></main>
+    <section class="card result">
+      <h2>🧧 組み上がったプロンプト</h2>
+      <textarea id="output" readonly></textarea>
+      <div class="row">
+        <button class="copy-btn" id="copyBtn" type="button">コピーする</button>
+        <p class="usage">組み上がったプロンプトをコピーして、AIチャットに貼って使ってください。</p>
+      </div>
+    </section>
+  </div>
+<script>
+(function(){
+  const QUESTIONS = [
+    {id:"budget", no:"Q1", title:"予算", multi:false, options:["3千円まで","1万円まで","3万円まで","決めていない"]},
+    {id:"genre", no:"Q2", title:"欲しいジャンル", multi:true, options:["服","コスメ","食品","日用品","家電・ガジェット","趣味用品","特になし"]},
+    {id:"avoid", no:"Q3", title:"絶対に使わないもの", multi:true, options:["香りの強いもの","派手な色の服","賞味期限の短い食品","置き場所に困る大きなもの","特になし"]},
+    {id:"how", no:"Q4", title:"買い方", multi:false, options:["店舗で実物を見て","オンラインで","どちらでも"]}
+  ];
+  const state = {
+    budget:"1万円まで",
+    genre:["服"],
+    avoid:["特になし"],
+    how:"店舗で実物を見て"
+  };
+  const questionsEl = document.getElementById("questions");
+  const outputEl = document.getElementById("output");
+  const copyBtn = document.getElementById("copyBtn");
+  let timer = null;
+  function render(){
+    questionsEl.innerHTML = "";
+    QUESTIONS.forEach(function(q){
+      const section = document.createElement("section");
+      section.className = "card";
+      const head = document.createElement("div");
+      head.className = "q-head";
+      head.innerHTML =
+        '<span class="q-no">' + q.no + '</span>' +
+        '<span class="q-title">' + q.title + '</span>' +
+        '<span class="q-note">' + (q.multi ? "複数選択OK" : "1つ選択") + '</span>';
+      section.appendChild(head);
+      const opts = document.createElement("div");
+      opts.className = "options";
+      q.options.forEach(function(opt){
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt";
+        btn.textContent = opt;
+        const selected = q.multi ? state[q.id].includes(opt) : state[q.id] === opt;
+        if(selected) btn.classList.add("selected");
+        btn.setAttribute("aria-pressed", selected ? "true" : "false");
+        btn.addEventListener("click", function(){
+          if(q.multi){
+            if(opt === "特になし"){
+              state[q.id] = ["特になし"];
+            }else{
+              let cur = state[q.id].filter(function(v){ return v !== "特になし"; });
+              const i = cur.indexOf(opt);
+              if(i >= 0) cur.splice(i, 1); else cur.push(opt);
+              state[q.id] = cur.length ? cur : ["特になし"];
+            }
+          }else{
+            state[q.id] = opt;
+          }
+          render();
+          update();
+        });
+        opts.appendChild(btn);
+      });
+      section.appendChild(opts);
+      questionsEl.appendChild(section);
+    });
+  }
+  function buildPrompt(){
+    const lines = [];
+    lines.push("福袋・初売りで買うかどうかを判断するためのチェックリストを作ってください。");
+    lines.push("予算は「" + state.budget + "」です。");
+    const genres = state.genre.filter(function(v){ return v !== "特になし"; });
+    if(genres.length){
+      lines.push("欲しいジャンルは「" + genres.join("、") + "」です。");
+    }
+    const avoids = state.avoid.filter(function(v){ return v !== "特になし"; });
+    if(avoids.length){
+      lines.push("絶対に使わないものは「" + avoids.join("、") + "」です。");
+    }
+    lines.push("買い方は「" + state.how + "」です。");
+    lines.push("この条件に合わせて、買う前に確認すべきポイントと、買う／見送るの判断基準をまとめてください。");
+    lines.push("結果は、買う前に確認するチェックリストとして、縦長（4:5）の画像レポートにしてください。文字は大きく読みやすく、誤字のないようにしてください。");
+    return lines.join("\n");
+  }
+  function update(){
+    outputEl.value = buildPrompt();
+  }
+  copyBtn.addEventListener("click", function(){
+    const text = outputEl.value;
+    function done(){
+      copyBtn.textContent = "コピーしました";
+      copyBtn.classList.add("copied");
+      clearTimeout(timer);
+      timer = setTimeout(function(){
+        copyBtn.textContent = "コピーする";
+        copyBtn.classList.remove("copied");
+      }, 2000);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){
+        outputEl.select();
+        document.execCommand("copy");
+        done();
+      });
+    }else{
+      outputEl.select();
+      document.execCommand("copy");
+      done();
+    }
+  });
+  render();
+  update();
+})();
+</script>
+</body>
+</html>
